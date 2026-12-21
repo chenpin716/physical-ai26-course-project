@@ -43,7 +43,11 @@ _IK_DLS_LAMBDA = 0.01
 _HOVER_Z_OFFSET = 0.15
 _GRASP_Z_OFFSET = 0.08
 _LIFT_Z_OFFSET = 0.2
-_RELEASE_Z_OFFSET = 0.09
+_RELEASE_CLEARANCE = 0.008
+_RETREAT_HEIGHT = 0.12
+_MAX_WRIST_TILT = math.radians(25.0)
+_MIN_OBJECT_LIFT = 0.04
+_MAX_REST_HEIGHT_ERROR = 0.012
 _GRIPPER_DOWN_ROLL_W = math.pi
 _GRIPPER_DOWN_PITCH_W = 0.0
 _GRIPPER_DOWN_YAW_OFFSET_RANGE = (-0.15, 0.15)
@@ -60,9 +64,8 @@ _GRASP_RETREAT_PER_OBJECT: dict[str, float] = {
     "knife": 0.025,
 }
 
-_PLACE_OFFSET = 0.10
-
-_SUCCESS_MAX_DIST_XY = 0.15
+_PLACE_OFFSET = 0.12
+_PLACE_HALF_SIZE = 0.05
 
 _FRANKA_REST_JOINT_POS = {
     "panda_joint1": 0.0,
@@ -76,11 +79,11 @@ _FRANKA_REST_JOINT_POS = {
     "panda_finger_joint2": 0.04,
 }
 
-# Pick order: fork first (place on +y / left of plate), then knife (place on -y / right)
+# Arrange the knife at +X and the fork at -X relative to the plate.
 _PICK_ORDER = (_KNIFE_NAME, _FORK_NAME)
-_PLACE_X_SIGNS = (+1.0, -1.0)  # fork → +x of plate, knife → -x of plate
+_PLACE_X_SIGNS = (+1.0, -1.0)
 
-_PHASE_DURATIONS_PER_OBJECT = (180, 130, 20, 160, 170, 15, 50)
+_PHASE_DURATIONS_PER_OBJECT = (180, 130, 20, 135, 145, 45, 20, 50)
 _PHASES_PER_OBJECT = len(_PHASE_DURATIONS_PER_OBJECT)
 
 
@@ -140,18 +143,18 @@ def _find_body_index(robot, body_name: str) -> int:
 class CutleryArrangementStateMachine(StateMachineBase):
     """Scripted Franka policy for arranging cutlery around a plate.
 
-    Picks up the fork and places it on the +y (left) side of the plate,
-    then picks up the knife and places it on the -y (right) side.
+    Places the knife on the +X side of the plate, then the fork on the -X side.
 
-    Each object goes through 7 phases:
+    Each object goes through 8 phases:
 
     0. Move above object
     1. Approach down to object
     2. Close gripper to grasp
     3. Lift object upward
     4. Move above target position (beside plate)
-    5. Lower and release
-    6. Retreat upward
+    5. Lower while holding the utensil
+    6. Open the gripper at the placement height
+    7. Retreat upward
 
     The action vector is ``[panda_joint1, ..., panda_joint7, gripper]``.
     """
@@ -167,9 +170,15 @@ class CutleryArrangementStateMachine(StateMachineBase):
         self._jacobi_joint_ids: list[int] = []
         self._rest_joint_pos: torch.Tensor | None = None
         self._rest_ee_pos_w: torch.Tensor | None = None
-        self._initial_ee_pos_w: torch.Tensor | None = None
+        self._phase_origin_w: torch.Tensor | None = None
+        self._grasp_pos_w: torch.Tensor | None = None
+        self._release_pos_w: torch.Tensor | None = None
+        self._rest_height_w: dict[str, torch.Tensor] = {}
+        self._peak_height_w: dict[str, torch.Tensor] = {}
+        self._motion_valid: torch.Tensor | None = None
         self._gripper_down_yaw_w: torch.Tensor | None = None
         self._gripper_down_yaw_offset_w: torch.Tensor | None = None
+        self._ik_lambda_eye: torch.Tensor | None = None
         self._current_object_idx: int = 0
         self._event: int = 0
         self._events_dt: list[int] = list(_PHASE_DURATIONS_PER_OBJECT) * len(_PICK_ORDER)
@@ -211,20 +220,20 @@ class CutleryArrangementStateMachine(StateMachineBase):
 
     def success_mask(self, env) -> torch.Tensor:
         """(num_envs,) bool: which envs completed the task."""
-        plate_pos = env.scene[_PLATE_NAME].data.root_pos_w - env.scene.env_origins
-        fork_pos = env.scene[_FORK_NAME].data.root_pos_w - env.scene.env_origins
-        knife_pos = env.scene[_KNIFE_NAME].data.root_pos_w - env.scene.env_origins
+        plate_pos = env.scene[_PLATE_NAME].data.root_pos_w
+        done = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+        if not self.is_episode_done or self._motion_valid is None or len(self._rest_height_w) != len(_PICK_ORDER):
+            return done
 
-        done = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
-
-        fork_dist_xy = torch.norm(fork_pos[:, :2] - plate_pos[:, :2], dim=1)
-        knife_dist_xy = torch.norm(knife_pos[:, :2] - plate_pos[:, :2], dim=1)
-
-        done = torch.logical_and(done, fork_dist_xy <= _SUCCESS_MAX_DIST_XY)
-        done = torch.logical_and(done, knife_dist_xy <= _SUCCESS_MAX_DIST_XY)
-        done = torch.logical_and(done, fork_pos[:, 0] < plate_pos[:, 0]) # fork left
-        done = torch.logical_and(done, knife_pos[:, 0] > plate_pos[:, 0]) # knife right
-
+        done = self._motion_valid & self._check_motion(env)
+        for name, side in zip(_PICK_ORDER, _PLACE_X_SIGNS, strict=True):
+            pos = env.scene[name].data.root_pos_w
+            delta_xy = pos[:, :2] - plate_pos[:, :2]
+            delta_xy[:, 0] -= side * _PLACE_OFFSET
+            rest_height = self._rest_height_w[name]
+            done &= (delta_xy.abs() <= _PLACE_HALF_SIZE).all(dim=1)
+            done &= (pos[:, 2] - rest_height).abs() <= _MAX_REST_HEIGHT_ERROR
+            done &= self._peak_height_w[name] - rest_height >= _MIN_OBJECT_LIFT
         return done
 
     def check_success(self, env) -> bool:
@@ -232,106 +241,89 @@ class CutleryArrangementStateMachine(StateMachineBase):
         return bool(self.success_mask(env).all().item())
 
     def pre_step(self, env) -> None:
-        pass
+        motion_valid = self._check_motion(env)
+        if self._motion_valid is None:
+            self._motion_valid = motion_valid
+        else:
+            self._motion_valid &= motion_valid
+
+    def _check_motion(self, env) -> torch.Tensor:
+        robot = env.scene["robot"]
+        joint_pos = self._arm_joint_pos(robot)
+        joint_limits = robot.data.joint_pos_limits[:, self._arm_joint_ids]
+        joint_speed = robot.data.joint_vel[:, self._arm_joint_ids].abs()
+        speed_limits = robot.data.joint_vel_limits[:, self._arm_joint_ids]
+        within_joint_limits = (
+            (joint_pos >= joint_limits[..., 0] - 0.001)
+            & (joint_pos <= joint_limits[..., 1] + 0.001)
+            & (joint_speed <= speed_limits * 1.02)
+        ).all(dim=1)
+
+        # Allow the hand to turn toward the work surface during the first hover.
+        if self._event == 0:
+            return within_joint_limits
+        hand_quat = self._ee_quat_w(robot)
+        hand_axis = torch.zeros_like(hand_quat[:, :3])
+        hand_axis[:, 2] = 1.0
+        hand_z_w = quat_apply(hand_quat, hand_axis)[:, 2]
+        return within_joint_limits & (hand_z_w <= -math.cos(_MAX_WRIST_TILT))
 
     def get_action(self, env) -> torch.Tensor:
         robot = env.scene["robot"]
 
-        device = env.device
-        num_envs = env.num_envs
-
         obj_name = _PICK_ORDER[self._current_object_idx]
-        x_sign = _PLACE_X_SIGNS[self._current_object_idx]
-        obj_pos_w = env.scene[obj_name].data.root_pos_w.clone()
-        obj_quat_w = env.scene[obj_name].data.root_quat_w.clone()
-        plate_pos_w = env.scene[_PLATE_NAME].data.root_pos_w.clone()
-        robot_root_pos_w = robot.data.root_pos_w.clone()
-
-        place_target_w = plate_pos_w.clone()
-        place_target_w[:, 0] += x_sign * _PLACE_OFFSET
-
-        if self._step_count == 0 and self._event == 0:
-            self._initial_ee_pos_w = self._ee_pos_w(robot).clone()
-
-        phase_in_cycle = self._event % _PHASES_PER_OBJECT
+        obj = env.scene[obj_name].data
+        obj_pos_w = obj.root_pos_w
+        obj_quat_w = obj.root_quat_w
+        phase = self._event % _PHASES_PER_OBJECT
+        if self._step_count == 0:
+            self._phase_origin_w = self._ee_pos_w(robot).clone()
 
         target_quat_w = self._gripper_down_quat_w(
             obj_quat_w,
             obj_name,
-            num_envs,
-            device,
+            env.num_envs,
+            env.device,
             obj_quat_w.dtype,
             yaw_offset=_GRASP_YAW_OFFSET,
         )
 
-        grasp_anchor_w = _retreat_xy_toward(
-            obj_pos_w,
-            robot_root_pos_w,
-            _GRASP_RETREAT_PER_OBJECT.get(obj_name, 0.0),
-        )
-
-        if phase_in_cycle == 0:
-            target_pos_w, gripper_cmd = self._phase_move_above_object(obj_pos_w, num_envs, device)
-        elif phase_in_cycle == 1:
-            target_pos_w, gripper_cmd = self._phase_approach_object(grasp_anchor_w, num_envs, device)
-        elif phase_in_cycle == 2:
-            target_pos_w, gripper_cmd = self._phase_grasp(grasp_anchor_w, num_envs, device)
-        elif phase_in_cycle == 3:
-            target_pos_w, gripper_cmd = self._phase_lift(obj_pos_w, num_envs, device)
-        elif phase_in_cycle == 4:
-            target_pos_w, gripper_cmd = self._phase_move_above_place(place_target_w, num_envs, device)
-        elif phase_in_cycle == 5:
-            target_pos_w, gripper_cmd = self._phase_lower_to_release(place_target_w, num_envs, device)
+        if phase == 0:
+            target_pos_w = obj_pos_w.clone()
+            target_pos_w[:, 2] += _HOVER_Z_OFFSET
+        elif phase <= 3:
+            if phase == 1 and self._step_count == 0:
+                self._rest_height_w[obj_name] = obj_pos_w[:, 2].clone()
+                self._peak_height_w[obj_name] = obj_pos_w[:, 2].clone()
+                self._grasp_pos_w = _retreat_xy_toward(
+                    obj_pos_w, robot.data.root_pos_w, _GRASP_RETREAT_PER_OBJECT[obj_name]
+                )
+                self._grasp_pos_w[:, 2] += _GRASP_Z_OFFSET
+            target_pos_w = self._grasp_pos_w.clone()
+            if phase == 3:
+                if self._step_count == 0:
+                    place_pos_w = env.scene[_PLATE_NAME].data.root_pos_w.clone()
+                    place_pos_w[:, 0] += _PLACE_X_SIGNS[self._current_object_idx] * _PLACE_OFFSET
+                    place_pos_w[:, 2] = self._rest_height_w[obj_name] + _RELEASE_CLEARANCE
+                    # Keep the grasp offset when placing the utensil rather than centering the hand over the target.
+                    self._release_pos_w = place_pos_w + self._phase_origin_w - obj_pos_w
+                # Lift to a fixed height above the pickup position. The held object follows the hand.
+                target_pos_w[:, 2] = self._rest_height_w[obj_name] + _LIFT_Z_OFFSET
         else:
-            target_pos_w, gripper_cmd = self._phase_retreat(place_target_w, num_envs, device)
+            target_pos_w = self._release_pos_w.clone()
+            if phase in (4, 7):
+                target_pos_w[:, 2] += _RETREAT_HEIGHT
 
+        if obj_name in self._peak_height_w:
+            self._peak_height_w[obj_name] = torch.maximum(self._peak_height_w[obj_name], obj_pos_w[:, 2])
+        gripper = _GRIPPER_CLOSE if 2 <= phase <= 5 else _GRIPPER_OPEN
+        gripper_cmd = _constant_gripper(env.num_envs, env.device, gripper)
+
+        # Blend from the measured hand pose and leave the last third of each phase for settling.
+        alpha = min(self._step_count / max(1, self._events_dt[self._event] * 2 // 3), 1.0)
+        alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+        target_pos_w = torch.lerp(self._phase_origin_w, target_pos_w, alpha)
         return self._joint_position_franka_action(env, target_pos_w, target_quat_w, gripper_cmd)
-
-    # ------------------------------------------------------------------
-    # Phase helpers
-    # ------------------------------------------------------------------
-
-    def _phase_move_above_object(self, obj_pos_w, num_envs, device):
-        target = obj_pos_w.clone()
-        target[:, 2] += _HOVER_Z_OFFSET
-        if self._initial_ee_pos_w is not None:
-            denom = max(self._events_dt[self._event] - 1, 1)
-            alpha = min(self._step_count / denom, 1.0)
-            target = (1.0 - alpha) * self._initial_ee_pos_w + alpha * target
-        return target, _constant_gripper(num_envs, device, _GRIPPER_OPEN)
-
-    def _phase_approach_object(self, obj_pos_w, num_envs, device):
-        target = obj_pos_w.clone()
-        target[:, 2] += _GRASP_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_OPEN)
-
-    def _phase_grasp(self, obj_pos_w, num_envs, device):
-        # Hold the same height as the approach phase so the EE doesn't keep
-        # descending while the fingers are closing — that timing race causes
-        # empty grasps.
-        target = obj_pos_w.clone()
-        target[:, 2] += _GRASP_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
-
-    def _phase_lift(self, obj_pos_w, num_envs, device):
-        target = obj_pos_w.clone()
-        target[:, 2] += _LIFT_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
-
-    def _phase_move_above_place(self, place_pos_w, num_envs, device):
-        target = place_pos_w.clone()
-        target[:, 2] += _LIFT_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
-
-    def _phase_lower_to_release(self, place_pos_w, num_envs, device):
-        target = place_pos_w.clone()
-        target[:, 2] += _RELEASE_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
-
-    def _phase_retreat(self, place_pos_w, num_envs, device):
-        target = place_pos_w.clone()
-        target[:, 2] += _LIFT_Z_OFFSET
-        return target, _constant_gripper(num_envs, device, _GRIPPER_OPEN)
 
     # ------------------------------------------------------------------
     # Timeline
@@ -355,7 +347,6 @@ class CutleryArrangementStateMachine(StateMachineBase):
         new_obj_idx = self._event // _PHASES_PER_OBJECT
         if new_obj_idx != self._current_object_idx:
             self._current_object_idx = new_obj_idx
-            self._initial_ee_pos_w = None
             self._gripper_down_yaw_w = None
             self._gripper_down_yaw_offset_w = None
 
@@ -364,7 +355,12 @@ class CutleryArrangementStateMachine(StateMachineBase):
         self._episode_done = False
         self._event = 0
         self._current_object_idx = 0
-        self._initial_ee_pos_w = None
+        self._phase_origin_w = None
+        self._grasp_pos_w = None
+        self._release_pos_w = None
+        self._rest_height_w.clear()
+        self._peak_height_w.clear()
+        self._motion_valid = None
         self._gripper_down_yaw_w = None
         self._gripper_down_yaw_offset_w = None
 
@@ -426,11 +422,17 @@ class CutleryArrangementStateMachine(StateMachineBase):
 
     def _compute_delta_joint_pos(self, pose_delta: torch.Tensor, jacobian: torch.Tensor) -> torch.Tensor:
         jacobian_t = torch.transpose(jacobian, dim0=1, dim1=2)
-        lambda_matrix = (_IK_DLS_LAMBDA**2) * torch.eye(
-            jacobian.shape[1], device=jacobian.device, dtype=jacobian.dtype
-        )
-        delta_joint_pos = (
-            jacobian_t @ torch.inverse(jacobian @ jacobian_t + lambda_matrix) @ pose_delta.unsqueeze(-1)
+        if (
+            self._ik_lambda_eye is None
+            or self._ik_lambda_eye.shape[0] != jacobian.shape[1]
+            or self._ik_lambda_eye.device != jacobian.device
+            or self._ik_lambda_eye.dtype != jacobian.dtype
+        ):
+            self._ik_lambda_eye = (_IK_DLS_LAMBDA**2) * torch.eye(
+                jacobian.shape[1], device=jacobian.device, dtype=jacobian.dtype
+            )
+        delta_joint_pos = jacobian_t @ torch.linalg.solve(
+            jacobian @ jacobian_t + self._ik_lambda_eye, pose_delta.unsqueeze(-1)
         )
         return delta_joint_pos.squeeze(-1)
 

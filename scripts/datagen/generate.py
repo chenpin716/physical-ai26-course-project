@@ -35,7 +35,7 @@ parser.add_argument("--num_envs", type=int, default=1, help="Number of environme
 parser.add_argument("--task", type=str, required=True, help="Name of the task.")
 parser.add_argument("--seed", type=int, default=None, help="Seed for the environment.")
 parser.add_argument("--record", action="store_true", help="Whether to enable record function.")
-parser.add_argument("--step_hz", type=int, default=60, help="Environment stepping rate in Hz.")
+parser.add_argument("--step_hz", type=int, default=60, help="Environment stepping rate in Hz (0 disables rate limiting).")
 parser.add_argument(
     "--dataset_file", type=str, default="./datasets/dataset.hdf5", help="File path to export recorded demos."
 )
@@ -46,10 +46,47 @@ parser.add_argument(
     default=0,
     help="Number of episodes to run (successful or not).",
 )
+parser.add_argument(
+    "--target_episodes",
+    type=int,
+    default=0,
+    help="If > 0, stop cleanly once total recorded successful episodes reaches this count.",
+)
 parser.add_argument("--quality", action="store_true", help="Whether to enable quality render mode.")
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
+parser.add_argument(
+    "--vcodec",
+    type=str,
+    default="auto",
+    choices=["auto", "h264_nvenc", "hevc_nvenc", "h264", "libsvtav1", "hevc"],
+    help="Video codec for LeRobot recording ('auto' picks h264_nvenc/HW encoder for new datasets).",
+)
+parser.add_argument(
+    "--vcodec_gop",
+    type=int,
+    default=15,
+    help="Keyframe interval (GOP length) for RAM NVENC encoding (default 15 = 0.25s at 60 fps).",
+)
+parser.add_argument(
+    "--encode_workers",
+    type=int,
+    default=2,
+    help="Number of parallel background episode pre-encoders when --fast_encode is enabled.",
+)
+parser.add_argument(
+    "--fast_encode",
+    action=argparse.BooleanOptionalAction,
+    default=True,
+    help="Keep video frames in RAM and encode asynchronously in background (zero PNG disk I/O).",
+)
+parser.add_argument(
+    "--image_writer_threads",
+    type=int,
+    default=8,
+    help="Background threads for async PNG writing when --no-fast_encode is used (0 = synchronous).",
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -169,6 +206,11 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
             repo_id=args_cli.lerobot_dataset_repo_id,
             fps=args_cli.lerobot_dataset_fps,
         )
+        dataset_cfg.vcodec = args_cli.vcodec
+        dataset_cfg.vcodec_gop = args_cli.vcodec_gop
+        dataset_cfg.encode_workers = args_cli.encode_workers
+        dataset_cfg.fast_encode = args_cli.fast_encode
+        dataset_cfg.image_writer_threads = args_cli.image_writer_threads
         env.recorder_manager = LeRobotRecorderManager(env_cfg.recorders, dataset_cfg, env)
     else:
         env.recorder_manager = StreamingRecorderManager(env_cfg.recorders, env)
@@ -255,6 +297,13 @@ def _on_episode_done(
     auto_terminate(env, False)
 
     # This round ran episodes next_episode_idx .. next_episode_idx + num_envs - 1.
+    if args_cli.target_episodes > 0 and current_recorded_demo_count >= args_cli.target_episodes:
+        print(
+            f"Reached target of {args_cli.target_episodes} successful episodes "
+            f"(recorded {current_recorded_demo_count}). Exiting the app."
+        )
+        return next_episode_idx, current_recorded_demo_count, start_record_state, True, successes
+
     if next_episode_idx + env.num_envs - 1 >= total_episodes:
         print(f"Completed all {total_episodes} episodes. Exiting the app.")
         return next_episode_idx, current_recorded_demo_count, start_record_state, True, successes
@@ -295,7 +344,7 @@ def main():
     if args_cli.record:
         _replace_recorder_manager(env, env_cfg, args_cli)
 
-    rate_limiter = RateLimiter(args_cli.step_hz)
+    rate_limiter = RateLimiter(args_cli.step_hz) if args_cli.step_hz > 0 else None
 
     if hasattr(env, "initialize"):
         env.initialize()

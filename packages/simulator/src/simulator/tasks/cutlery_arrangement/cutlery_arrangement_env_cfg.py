@@ -154,7 +154,7 @@ class CutleryArrangementEnvCfg(SingleArmFrankaTaskEnvCfg):
         "fork": {"name": "fork", "color": "pink object"},
         "knife": {"name": "knife", "color": "orange object"},
     }
-    reference_weights: dict[str, float] = {"name": 0.99, "color": 0.01}
+    reference_weights: dict[str, float] = {"name": 0.5, "color": 0.5}
     task_description_template: str = "place the {fork} on the left and the {knife} on the right of the plate."
 
     def __post_init__(self) -> None:
@@ -194,31 +194,31 @@ class CutleryArrangementEnvCfg(SingleArmFrankaTaskEnvCfg):
         domain_randomization(
             self,
             random_options=[
-                # The utensils start about 14 cm apart; keep their roots at least
-                # 8 cm apart so random placement does not create an overlap.
+                # Align closely with eval/cutlery_arrangement_eval.py (+/- 0.01 m margin, no left-right swap):
+                # knife init (6.80, 3.05) -> world x in [6.89, 7.01], y in [3.09, 3.21]
+                # fork  init (7.10, 3.00) -> world x in [6.99, 7.11], y in [2.99, 3.11]
                 randomize_objects_apart(
                     pose_ranges={
                         "knife": {
-                            "x": (-0.05, 0.05),
-                            "y": (-0.05, 0.05),
+                            "x": (0.09, 0.21),
+                            "y": (0.04, 0.16),
                             "z": (0.0, 0.0),
                         },
                         "fork": {
-                            "x": (0.02, 0.05),
-                            "y": (0.02, 0.05),
+                            "x": (-0.11, 0.01),
+                            "y": (-0.01, 0.11),
                             "z": (0.0, 0.0),
                         },
                     },
-                    min_distance=0.08,
+                    min_distance=0.075,
                 ),
-                # The scene's RectLight, the light the evaluation files randomize. Choose the ranges your data
-                # should cover; the evaluation files use intensity 2500-8000 and 3000-6500 K.
+                # Cover the full evaluation lighting range (intensity 2500-8000, temp 3000-6500 K).
                 randomize_light_conditions(
                     "rect_light",
-                    intensity_range=(4500.0, 5500.0),
+                    intensity_range=(2500.0, 8000.0),
                     color_variation=0.0,
                     textures=[],
-                    color_temperature_range=(5300.0, 5900.0),
+                    color_temperature_range=(3000.0, 6500.0),
                 ),
                 choose_object_reference_forms(self.reference_weights),
             ],

@@ -124,6 +124,7 @@ def _make_recorder_manager_class():
                     f"{type(env.cfg).__name__}.tracked_object_names is empty: no object positions would be recorded "
                     "and the dataset could not be verified. List the task's rigid objects there."
                 )
+            self._object_names = object_names
             self._light_names = list(getattr(env.cfg, "recorded_light_names", []))
             self._color_names = list(getattr(env.cfg, "object_references", {}))
             base_build = leisaac_recorder.build_feature_from_env
@@ -144,23 +145,190 @@ def _make_recorder_manager_class():
                 leisaac_recorder.build_feature_from_env = base_build
 
             dataset = self._dataset_file_handler._lerobot_dataset
-            # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
-            self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
-            self._buffers = EpisodeBuffers(dataset)
+            fast_encode = bool(getattr(dataset_cfg, "fast_encode", True))
+            vcodec_gop = getattr(dataset_cfg, "vcodec_gop", None)
+            encode_workers = int(getattr(dataset_cfg, "encode_workers", 2) or 2)
+
+            # Configure video codec: auto-selects hardware encoder (e.g. h264_nvenc) for new
+            # or H.264-resumed datasets while keeping codec consistent when resuming AV1 datasets.
+            requested_vcodec = getattr(dataset_cfg, "vcodec", None)
+            if requested_vcodec and requested_vcodec != "auto":
+                from lerobot.datasets.video_utils import resolve_vcodec
+
+                dataset.vcodec = resolve_vcodec(requested_vcodec)
+            elif requested_vcodec == "auto":
+                from lerobot.datasets.video_utils import detect_available_hw_encoders, resolve_vcodec
+
+                existing_codec = None
+                for key in getattr(dataset.meta, "video_keys", ()):
+                    info = dataset.meta.features.get(key, {}).get("info") or {}
+                    if info.get("video.codec"):
+                        existing_codec = info["video.codec"]
+                        break
+                if existing_codec is None:
+                    dataset.vcodec = resolve_vcodec("auto")
+                elif existing_codec == "h264":
+                    hw = detect_available_hw_encoders()
+                    dataset.vcodec = "h264_nvenc" if "h264_nvenc" in hw else resolve_vcodec("h264")
+
+            # Async PNG writer is only needed when not using direct RAM-to-video encoding.
+            if not fast_encode:
+                writer_threads = int(getattr(dataset_cfg, "image_writer_threads", 0) or 0)
+                if writer_threads > 0 and getattr(dataset, "image_writer", None) is None:
+                    dataset.start_image_writer(num_processes=0, num_threads=writer_threads)
+
+            self._buffers = EpisodeBuffers(
+                dataset,
+                ram_video_buffer=fast_encode,
+                async_save=fast_encode,
+                max_queued_saves=max(8, env.num_envs * 2),
+                vcodec_gop=vcodec_gop,
+                encode_workers=encode_workers,
+            )
+            # leisaac's handler raises NotImplementedError here; include queued async saves so
+            # --target_episodes stops accurately without overshooting.
+            self._dataset_file_handler.get_num_episodes = (
+                lambda: dataset.meta.total_episodes + self._buffers.pending_saves
+            )
+            self._cached_scene_frame: dict[int, dict] = {}
+            self._cached_task_text: dict[int, str] = {}
+            self._camera_feature_keys: list[tuple[str, str]] = [
+                (k, k.split(".")[-1])
+                for k in self._dataset_cfg.features.keys()
+                if k.startswith("observation.images.")
+            ]
+            # Enable batched GPU->CPU fast path (eliminating ~96 per-env syncs/step and
+            # deduplicating 30 Hz camera frames inside 60 Hz episodes) when all dataset
+            # features are covered by standard policy/scene tensors.
+            _auto_keys = {"index", "episode_index", "frame_index", "timestamp", "task_index"}
+            _known_prefixes = ("observation.images.", OBJECT_POSITION_KEY_PREFIX, "lighting.", "object_color.")
+            _known_keys = {"action", "observation.state", *_auto_keys}
+            _all_supported = all(
+                key in _known_keys or key.startswith(_known_prefixes)
+                for key in self._dataset_cfg.features
+            )
+            self._batched_fast_record = bool(
+                fast_encode
+                and _all_supported
+                and hasattr(env, "action_manager")
+                and hasattr(env, "obs_buf")
+            )
+            self._pending_action: np.ndarray | None = None
+            self._pending_state: np.ndarray | None = None
+            self._last_cam_ts: dict[str, torch.Tensor] = {}
+            self._last_cam_cpu: dict[str, np.ndarray] = {}
+            for env_id in range(env.num_envs):
+                self._episodes.setdefault(env_id, EpisodeData())
+
+        def reset(self, env_ids=None) -> dict:
+            if env_ids is None:
+                self._cached_scene_frame.clear()
+                self._cached_task_text.clear()
+            else:
+                ids = env_ids.tolist() if isinstance(env_ids, torch.Tensor) else list(env_ids)
+                for env_id in ids:
+                    self._cached_scene_frame.pop(int(env_id), None)
+                    self._cached_task_text.pop(int(env_id), None)
+            self._last_cam_ts.clear()
+            self._last_cam_cpu.clear()
+            self._pending_action = None
+            self._pending_state = None
+            return super().reset(env_ids)
+
+        def record_pre_step(self) -> None:
+            if not self._batched_fast_record:
+                super().record_pre_step()
+                return
+            env = self._env
+            if not bool((self._env_steps_record + 1 > self._skip_frames).any().item()):
+                return
+            policy_obs = env.obs_buf.get("policy")
+            if not isinstance(policy_obs, dict) or "joint_pos" not in policy_obs:
+                self._batched_fast_record = False
+                super().record_pre_step()
+                return
+            self._pending_action = env.action_manager.action.detach().cpu().numpy()
+            self._pending_state = policy_obs["joint_pos"].detach().cpu().numpy()
+            for _, cam_key in self._camera_feature_keys:
+                sensor = None
+                try:
+                    sensor = env.scene[cam_key]
+                except KeyError:
+                    pass
+                ts = getattr(sensor, "_timestamp_last_update", None)
+                if (
+                    ts is not None
+                    and cam_key in self._last_cam_ts
+                    and cam_key in self._last_cam_cpu
+                    and not bool((ts != self._last_cam_ts[cam_key]).any().item())
+                ):
+                    # Camera did not render a new frame (e.g. 30 Hz camera in 60 Hz sim):
+                    # reuse host buffer reference (0 PCIe transfer, 0 extra RAM).
+                    continue
+                img_t = policy_obs[cam_key]
+                if img_t.dtype != torch.uint8:
+                    img_t = (img_t * 255.0).clamp(0, 255).to(torch.uint8) if img_t.is_floating_point() else img_t.to(torch.uint8)
+                arr = np.ascontiguousarray(img_t.detach().cpu().numpy())
+                self._last_cam_cpu[cam_key] = arr
+                if ts is not None:
+                    self._last_cam_ts[cam_key] = ts.clone()
 
         def record_post_step(self) -> None:
             """Add one frame per env to that env's episode buffer (after the first ``_skip_frames`` steps)."""
-            RecorderManager.record_post_step(self)
             env = self._env
+            if self._batched_fast_record and self._pending_action is not None and self._pending_state is not None:
+                self._env_steps_record += 1
+                if not bool((self._env_steps_record > self._skip_frames).any().item()):
+                    return
+                origins = env.scene.env_origins
+                obj_pos_batches = {
+                    f"{OBJECT_POSITION_KEY_PREFIX}{name}": (
+                        env.scene[name].data.root_pos_w - origins
+                    ).to(dtype=torch.float32).cpu().numpy()
+                    for name in self._object_names
+                }
+                has_task_text = hasattr(env.cfg, "task_text")
+                default_task = env.cfg.task_description
+                for env_id in range(env.num_envs):
+                    if self._env_steps_record[env_id] <= self._skip_frames:
+                        continue
+                    if env_id not in self._cached_scene_frame:
+                        self._cached_scene_frame[env_id] = scene_frame(env, self._light_names, self._color_names, env_id)
+                    if has_task_text:
+                        if env_id not in self._cached_task_text:
+                            self._cached_task_text[env_id] = env.cfg.task_text(env, env_id)
+                        task_str = self._cached_task_text[env_id]
+                    else:
+                        task_str = default_task
+                    frame = {
+                        "action": self._pending_action[env_id],
+                        "observation.state": self._pending_state[env_id],
+                        "task": task_str,
+                    }
+                    for frame_key, cam_key in self._camera_feature_keys:
+                        frame[frame_key] = self._last_cam_cpu[cam_key][env_id]
+                    for obj_key, batch in obj_pos_batches.items():
+                        frame[obj_key] = batch[env_id]
+                    frame.update(self._cached_scene_frame[env_id])
+                    self._buffers.add_frame(env_id, frame)
+                self._pending_action = None
+                self._pending_state = None
+                return
+
+            RecorderManager.record_post_step(self)
             for env_id in range(env.num_envs):
                 self._env_steps_record[env_id] += 1
                 if self._env_steps_record[env_id] <= self._skip_frames:
                     continue
                 frame = env.cfg.build_lerobot_frame(self._episodes[env_id], self._dataset_cfg)
-                # Values read from the scene and the episode's own task text, so the frame builder needs no env.
-                frame.update(scene_frame(env, self._light_names, self._color_names, env_id))
+                # Lighting, object colors, and task text are randomized at reset and constant within an episode.
+                if env_id not in self._cached_scene_frame:
+                    self._cached_scene_frame[env_id] = scene_frame(env, self._light_names, self._color_names, env_id)
+                frame.update(self._cached_scene_frame[env_id])
                 if hasattr(env.cfg, "task_text"):
-                    frame["task"] = env.cfg.task_text(env, env_id)
+                    if env_id not in self._cached_task_text:
+                        self._cached_task_text[env_id] = env.cfg.task_text(env, env_id)
+                    frame["task"] = self._cached_task_text[env_id]
                 self._buffers.add_frame(env_id, frame)
                 self._episodes[env_id]._data.clear()
 
@@ -184,9 +352,15 @@ def _make_recorder_manager_class():
                             self._exported_failed_episode_count.get(env_id, -1) + 1
                         )  # default -1: the first reset has no episode
                 self._episodes[env_id] = EpisodeData()
+                self._cached_scene_frame.pop(int(env_id), None)
+                self._cached_task_text.pop(int(env_id), None)
 
         def finalize(self):
             self._buffers.discard_all()  # episodes that never reached a reset
+            self._buffers.close()  # wait for background async episode saves to finish
+            dataset = self._dataset_file_handler._lerobot_dataset
+            if getattr(dataset, "image_writer", None) is not None:
+                dataset.stop_image_writer()
             super().finalize()
 
     return LeRobotRecorderManager
