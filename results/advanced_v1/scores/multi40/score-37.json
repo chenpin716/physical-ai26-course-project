@@ -1,0 +1,112 @@
+{
+  "trial": 37,
+  "frames": 1026,
+  "case": {
+    "id": "n04-4",
+    "seed": 1432017,
+    "counts": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "columns": [
+      [
+        "gray"
+      ],
+      [
+        "gray"
+      ]
+    ],
+    "layout": "ec18ef9e43c38bfe7d7f36ef5264d35561abf21204b825827deed9db11e21cff"
+  },
+  "score": {
+    "total_objects": 4,
+    "completed_objects": 4,
+    "object_completion_rate": 1.0,
+    "basket_delivered": 4,
+    "basket_delivery_rate": 1.0,
+    "full_success": true,
+    "bowls_total": 2,
+    "bowls_ok": 2,
+    "bowl_completion_rate": 1.0,
+    "bowl_stack_separated": true,
+    "cups_total": 2,
+    "cups_ok": 2,
+    "cup_completion_rate": 1.0,
+    "min_cup_gap_m": 0.1001,
+    "wrong_basket": 0,
+    "per_object": {
+      "gray_0": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.006,
+        "xyz": [
+          6.79,
+          2.6882,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_1": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9766,
+        "speed_m_s": 0.0166,
+        "xyz": [
+          6.799,
+          2.6865,
+          0.7526
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.0092,
+        "stack_z_err_m": 0.0034,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_0": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0008,
+        "on_floor": true,
+        "xyz": [
+          7.2972,
+          2.6366,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_1": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0009,
+        "on_floor": true,
+        "xyz": [
+          7.3968,
+          2.647,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      }
+    }
+  }
+}

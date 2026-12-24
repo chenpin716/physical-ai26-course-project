@@ -1,0 +1,179 @@
+{
+  "trial": 38,
+  "frames": 2245,
+  "case": {
+    "id": "n08-4",
+    "seed": 1432018,
+    "counts": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "columns": [
+      [
+        "gray",
+        "black",
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "7606a00565fc9ed3f02bc812d77e9026936c50f976163ddc4c033b9632b7d4fd"
+  },
+  "score": {
+    "total_objects": 8,
+    "completed_objects": 7,
+    "object_completion_rate": 0.875,
+    "basket_delivered": 8,
+    "basket_delivery_rate": 1.0,
+    "full_success": false,
+    "bowls_total": 4,
+    "bowls_ok": 3,
+    "bowl_completion_rate": 0.75,
+    "bowl_stack_separated": true,
+    "cups_total": 4,
+    "cups_ok": 4,
+    "cup_completion_rate": 1.0,
+    "min_cup_gap_m": 0.1133,
+    "wrong_basket": 0,
+    "per_object": {
+      "black_0": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9403,
+        "speed_m_s": 0.01,
+        "xyz": [
+          6.6565,
+          2.691,
+          0.7288
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0136,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "black_1": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.4354,
+        "speed_m_s": 0.0115,
+        "xyz": [
+          6.565,
+          2.677,
+          0.7535
+        ],
+        "base_ok": false,
+        "ok": false,
+        "failure_reason": "tipped_in_basket"
+      },
+      "gray_0": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9888,
+        "speed_m_s": 0.03,
+        "xyz": [
+          6.7975,
+          2.6987,
+          0.7507
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.0069,
+        "stack_z_err_m": 0.0015,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_1": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0042,
+        "xyz": [
+          6.7912,
+          2.7015,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_0": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0002,
+        "on_floor": true,
+        "xyz": [
+          7.2185,
+          2.7841,
+          0.7154
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_1": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0012,
+        "on_floor": true,
+        "xyz": [
+          7.0529,
+          2.7592,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_0": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0015,
+        "on_floor": true,
+        "xyz": [
+          7.3907,
+          2.6462,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_1": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.003,
+        "on_floor": true,
+        "xyz": [
+          7.2774,
+          2.6462,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      }
+    }
+  }
+}

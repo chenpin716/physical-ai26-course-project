@@ -1,0 +1,184 @@
+{
+  "trial": 13,
+  "frames": 1831,
+  "case": {
+    "id": "f08-3",
+    "seed": 1932013,
+    "counts": [
+      0,
+      4,
+      2,
+      2
+    ],
+    "columns": [
+      [
+        "gray"
+      ],
+      [
+        "gray",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "156241f3855ffcdb0e5cf8bc4b5f55fd02cd1e54c86c520c48958f98b3c7fdc0"
+  },
+  "score": {
+    "total_objects": 8,
+    "completed_objects": 8,
+    "object_completion_rate": 1.0,
+    "basket_delivered": 8,
+    "basket_delivery_rate": 1.0,
+    "full_success": true,
+    "bowls_total": 4,
+    "bowls_ok": 4,
+    "bowl_completion_rate": 1.0,
+    "bowl_stack_separated": true,
+    "cups_total": 4,
+    "cups_ok": 4,
+    "cup_completion_rate": 1.0,
+    "min_cup_gap_m": 0.0856,
+    "wrong_basket": 0,
+    "per_object": {
+      "gray_0": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9992,
+        "speed_m_s": 0.033,
+        "xyz": [
+          6.7871,
+          2.6774,
+          0.7502
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.0018,
+        "stack_z_err_m": 0.001,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_1": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9995,
+        "speed_m_s": 0.0829,
+        "xyz": [
+          6.7901,
+          2.6773,
+          0.8158
+        ],
+        "base_ok": true,
+        "stack_level": 3,
+        "stack_xy_err_m": 0.0012,
+        "stack_z_err_m": 0.0014,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_2": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9992,
+        "speed_m_s": 0.0656,
+        "xyz": [
+          6.7885,
+          2.6768,
+          0.7828
+        ],
+        "base_ok": true,
+        "stack_level": 2,
+        "stack_xy_err_m": 0.0008,
+        "stack_z_err_m": 0.0004,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_3": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0081,
+        "xyz": [
+          6.7889,
+          2.6775,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_0": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0012,
+        "on_floor": true,
+        "xyz": [
+          7.1805,
+          2.7693,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_1": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0006,
+        "on_floor": true,
+        "xyz": [
+          7.0754,
+          2.7754,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_0": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0012,
+        "on_floor": true,
+        "xyz": [
+          7.3871,
+          2.6359,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_1": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0016,
+        "on_floor": true,
+        "xyz": [
+          7.3039,
+          2.6561,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      }
+    }
+  }
+}

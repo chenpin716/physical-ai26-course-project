@@ -1,0 +1,328 @@
+{
+  "trial": 20,
+  "frames": 4232,
+  "case": {
+    "id": "f16-4",
+    "seed": 1932020,
+    "counts": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "black",
+        "gray",
+        "gray"
+      ],
+      [
+        "black",
+        "gray",
+        "black",
+        "gray"
+      ]
+    ],
+    "layout": "c03ea340e7bb9844d2e8f479b5277f04734c8edabdfee425f71fe3dff873770a"
+  },
+  "score": {
+    "total_objects": 16,
+    "completed_objects": 16,
+    "object_completion_rate": 1.0,
+    "basket_delivered": 16,
+    "basket_delivery_rate": 1.0,
+    "full_success": true,
+    "bowls_total": 8,
+    "bowls_ok": 8,
+    "bowl_completion_rate": 1.0,
+    "bowl_stack_separated": true,
+    "cups_total": 8,
+    "cups_ok": 8,
+    "cup_completion_rate": 1.0,
+    "min_cup_gap_m": 0.0873,
+    "wrong_basket": 0,
+    "per_object": {
+      "black_0": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.972,
+        "speed_m_s": 0.0579,
+        "xyz": [
+          6.6312,
+          2.6764,
+          0.786
+        ],
+        "base_ok": true,
+        "stack_level": 2,
+        "stack_xy_err_m": 0.0107,
+        "stack_z_err_m": 0.0028,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "black_1": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9413,
+        "speed_m_s": 0.0287,
+        "xyz": [
+          6.6165,
+          2.6932,
+          0.7535
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.0149,
+        "stack_z_err_m": 0.0043,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "black_2": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9986,
+        "speed_m_s": 0.0877,
+        "xyz": [
+          6.6469,
+          2.6864,
+          0.8195
+        ],
+        "base_ok": true,
+        "stack_level": 3,
+        "stack_xy_err_m": 0.0169,
+        "stack_z_err_m": 0.0023,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "black_3": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0051,
+        "xyz": [
+          6.63,
+          2.687,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_0": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9984,
+        "speed_m_s": 0.0661,
+        "xyz": [
+          6.7888,
+          2.6964,
+          0.781
+        ],
+        "base_ok": true,
+        "stack_level": 2,
+        "stack_xy_err_m": 0.0018,
+        "stack_z_err_m": 0.0022,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_1": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9997,
+        "speed_m_s": 0.0346,
+        "xyz": [
+          6.7893,
+          2.6959,
+          0.748
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.001,
+        "stack_z_err_m": 0.0012,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_2": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.989,
+        "speed_m_s": 0.0796,
+        "xyz": [
+          6.7914,
+          2.6861,
+          0.8166
+        ],
+        "base_ok": true,
+        "stack_level": 3,
+        "stack_xy_err_m": 0.009,
+        "stack_z_err_m": 0.0006,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_3": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0026,
+        "xyz": [
+          6.7897,
+          2.6949,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_0": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0015,
+        "on_floor": true,
+        "xyz": [
+          7.179,
+          2.783,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_1": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0011,
+        "on_floor": true,
+        "xyz": [
+          7.27,
+          2.7764,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_2": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9999,
+        "speed_m_s": 0.002,
+        "on_floor": true,
+        "xyz": [
+          7.0824,
+          2.7881,
+          0.7155
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "orange_3": {
+        "kind": "cup",
+        "color": "orange",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.002,
+        "on_floor": true,
+        "xyz": [
+          7.3648,
+          2.7568,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_0": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0064,
+        "on_floor": true,
+        "xyz": [
+          7.0516,
+          2.6553,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_1": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0014,
+        "on_floor": true,
+        "xyz": [
+          7.1858,
+          2.648,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_2": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0009,
+        "on_floor": true,
+        "xyz": [
+          7.2731,
+          2.6481,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_3": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0021,
+        "on_floor": true,
+        "xyz": [
+          7.3719,
+          2.6555,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      }
+    }
+  }
+}

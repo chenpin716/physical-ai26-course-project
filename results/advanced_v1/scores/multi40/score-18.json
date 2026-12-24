@@ -1,0 +1,179 @@
+{
+  "trial": 18,
+  "frames": 2699,
+  "case": {
+    "id": "f08-4",
+    "seed": 1932018,
+    "counts": [
+      2,
+      2,
+      0,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "gray",
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "d60a5e091e33abdc3d49e4e177d621fbe99077185b8742be1b9721a9b99f24fa"
+  },
+  "score": {
+    "total_objects": 8,
+    "completed_objects": 6,
+    "object_completion_rate": 0.75,
+    "basket_delivered": 7,
+    "basket_delivery_rate": 0.875,
+    "full_success": false,
+    "bowls_total": 4,
+    "bowls_ok": 2,
+    "bowl_completion_rate": 0.5,
+    "bowl_stack_separated": true,
+    "cups_total": 4,
+    "cups_ok": 4,
+    "cup_completion_rate": 1.0,
+    "min_cup_gap_m": 0.0894,
+    "wrong_basket": 0,
+    "per_object": {
+      "black_0": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": false,
+        "in_wrong_basket": false,
+        "upright": 0.9989,
+        "speed_m_s": 0.4604,
+        "xyz": [
+          7.0777,
+          2.9207,
+          0.8909
+        ],
+        "base_ok": false,
+        "ok": false,
+        "failure_reason": "not_picked_on_table"
+      },
+      "black_1": {
+        "kind": "bowl",
+        "color": "black",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0023,
+        "xyz": [
+          6.6126,
+          2.6783,
+          0.7152
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "gray_0": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9997,
+        "speed_m_s": 0.0137,
+        "xyz": [
+          6.7744,
+          2.7147,
+          0.77
+        ],
+        "base_ok": true,
+        "stack_level": 1,
+        "stack_xy_err_m": 0.0455,
+        "stack_z_err_m": 0.0208,
+        "ok": false,
+        "failure_reason": "bowl_stack_misaligned"
+      },
+      "gray_1": {
+        "kind": "bowl",
+        "color": "gray",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 0.9997,
+        "speed_m_s": 0.0189,
+        "xyz": [
+          6.7321,
+          2.6977,
+          0.7161
+        ],
+        "base_ok": true,
+        "stack_level": 0,
+        "stack_xy_err_m": 0.0,
+        "stack_z_err_m": 0.0009,
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_0": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0016,
+        "on_floor": true,
+        "xyz": [
+          7.3823,
+          2.6559,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_1": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0013,
+        "on_floor": true,
+        "xyz": [
+          7.29,
+          2.6264,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_2": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0019,
+        "on_floor": true,
+        "xyz": [
+          7.0548,
+          2.6537,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      },
+      "white_3": {
+        "kind": "cup",
+        "color": "white",
+        "in_target_basket": true,
+        "in_wrong_basket": false,
+        "upright": 1.0,
+        "speed_m_s": 0.0032,
+        "on_floor": true,
+        "xyz": [
+          7.1436,
+          2.6643,
+          0.7152
+        ],
+        "ok": true,
+        "failure_reason": "ok"
+      }
+    }
+  }
+}
