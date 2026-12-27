@@ -1,22 +1,4 @@
 {
-  "trial": 26,
-  "frames": 596,
-  "case": {
-    "id": "n02-2",
-    "seed": 1432006,
-    "counts": [
-      0,
-      1,
-      0,
-      1
-    ],
-    "columns": [
-      [
-        "gray"
-      ]
-    ],
-    "layout": "2836db07067d3c6d6b509136d73e43a3789a551c958e33b34989a6cc0159945b"
-  },
   "score": {
     "total_objects": 2,
     "completed_objects": 2,
@@ -40,10 +22,10 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0001,
+        "speed_m_s": 0.0002,
         "xyz": [
-          6.791,
-          2.6904,
+          6.786,
+          2.6969,
           0.7152
         ],
         "base_ok": true,
@@ -59,16 +41,33 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0007,
+        "speed_m_s": 0.0006,
         "on_floor": true,
         "xyz": [
-          7.3493,
-          2.6759,
+          7.3808,
+          2.6463,
           0.7152
         ],
         "ok": true,
         "failure_reason": "ok"
       }
     }
+  },
+  "frames": 550,
+  "case": {
+    "id": "n02-2",
+    "seed": 1432006,
+    "counts": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "columns": [
+      [
+        "gray"
+      ]
+    ],
+    "layout": "2836db07067d3c6d6b509136d73e43a3789a551c958e33b34989a6cc0159945b"
   }
 }

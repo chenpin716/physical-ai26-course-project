@@ -1,18 +1,4 @@
 {
-  "trial": 36,
-  "frames": 516,
-  "case": {
-    "id": "n02-4",
-    "seed": 1432016,
-    "counts": [
-      0,
-      0,
-      1,
-      1
-    ],
-    "columns": [],
-    "layout": "c1ab132a69811f6920d38a0804ebc7bb4a03e2705365122d295afb69a3f953c4"
-  },
   "score": {
     "total_objects": 2,
     "completed_objects": 2,
@@ -27,7 +13,7 @@
     "cups_total": 2,
     "cups_ok": 2,
     "cup_completion_rate": 1.0,
-    "min_cup_gap_m": 0.3357,
+    "min_cup_gap_m": 0.3434,
     "wrong_basket": 0,
     "per_object": {
       "orange_0": {
@@ -36,11 +22,11 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.002,
+        "speed_m_s": 0.0003,
         "on_floor": true,
         "xyz": [
-          7.0697,
-          2.7635,
+          7.0712,
+          2.7837,
           0.7152
         ],
         "ok": true,
@@ -52,16 +38,29 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0006,
+        "speed_m_s": 0.0012,
         "on_floor": true,
         "xyz": [
-          7.3919,
-          2.6692,
+          7.3866,
+          2.6478,
           0.7152
         ],
         "ok": true,
         "failure_reason": "ok"
       }
     }
+  },
+  "frames": 487,
+  "case": {
+    "id": "n02-4",
+    "seed": 1432016,
+    "counts": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "columns": [],
+    "layout": "c1ab132a69811f6920d38a0804ebc7bb4a03e2705365122d295afb69a3f953c4"
   }
 }

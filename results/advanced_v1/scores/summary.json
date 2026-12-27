@@ -2,10 +2,10 @@
   "multi40": {
     "tables": 40,
     "total_objects": 336,
-    "completed_objects": 314,
-    "object_completion_rate": 0.9345,
-    "full_success_tables": 28,
-    "full_success_rate": 0.7,
+    "completed_objects": 330,
+    "object_completion_rate": 0.9821,
+    "full_success_tables": 36,
+    "full_success_rate": 0.9,
     "wrong_basket": 0,
     "by_object_count": {
       "2": {
@@ -16,27 +16,27 @@
       },
       "4": {
         "tables": 8,
-        "full": 7,
+        "full": 8,
         "objects": 32,
-        "completed": 31
+        "completed": 32
       },
       "8": {
         "tables": 8,
-        "full": 5,
+        "full": 8,
         "objects": 64,
-        "completed": 60
+        "completed": 64
       },
       "12": {
         "tables": 8,
-        "full": 5,
+        "full": 6,
         "objects": 96,
-        "completed": 91
+        "completed": 92
       },
       "16": {
         "tables": 8,
-        "full": 3,
+        "full": 6,
         "objects": 128,
-        "completed": 116
+        "completed": 126
       }
     },
     "tables_detail": [
@@ -76,10 +76,10 @@
       {
         "trial": 4,
         "total_objects": 12,
-        "completed_objects": 12,
-        "full_success": true,
+        "completed_objects": 11,
+        "full_success": false,
         "wrong_basket": 0,
-        "bowls_ok": 6,
+        "bowls_ok": 5,
         "bowls_total": 6,
         "cups_ok": 6,
         "cups_total": 6
@@ -87,12 +87,12 @@
       {
         "trial": 5,
         "total_objects": 16,
-        "completed_objects": 13,
+        "completed_objects": 15,
         "full_success": false,
         "wrong_basket": 0,
-        "bowls_ok": 6,
+        "bowls_ok": 7,
         "bowls_total": 8,
-        "cups_ok": 7,
+        "cups_ok": 8,
         "cups_total": 8
       },
       {
@@ -197,12 +197,12 @@
       {
         "trial": 15,
         "total_objects": 16,
-        "completed_objects": 15,
-        "full_success": false,
+        "completed_objects": 16,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 8,
         "bowls_total": 8,
-        "cups_ok": 7,
+        "cups_ok": 8,
         "cups_total": 8
       },
       {
@@ -230,10 +230,10 @@
       {
         "trial": 18,
         "total_objects": 8,
-        "completed_objects": 6,
-        "full_success": false,
+        "completed_objects": 8,
+        "full_success": true,
         "wrong_basket": 0,
-        "bowls_ok": 2,
+        "bowls_ok": 4,
         "bowls_total": 4,
         "cups_ok": 4,
         "cups_total": 4
@@ -241,10 +241,10 @@
       {
         "trial": 19,
         "total_objects": 12,
-        "completed_objects": 11,
-        "full_success": false,
+        "completed_objects": 12,
+        "full_success": true,
         "wrong_basket": 0,
-        "bowls_ok": 5,
+        "bowls_ok": 6,
         "bowls_total": 6,
         "cups_ok": 6,
         "cups_total": 6
@@ -252,10 +252,10 @@
       {
         "trial": 20,
         "total_objects": 16,
-        "completed_objects": 16,
-        "full_success": true,
+        "completed_objects": 15,
+        "full_success": false,
         "wrong_basket": 0,
-        "bowls_ok": 8,
+        "bowls_ok": 7,
         "bowls_total": 8,
         "cups_ok": 8,
         "cups_total": 8
@@ -285,34 +285,34 @@
       {
         "trial": 23,
         "total_objects": 8,
-        "completed_objects": 7,
-        "full_success": false,
+        "completed_objects": 8,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 4,
         "bowls_total": 4,
-        "cups_ok": 3,
+        "cups_ok": 4,
         "cups_total": 4
       },
       {
         "trial": 24,
         "total_objects": 12,
-        "completed_objects": 11,
-        "full_success": false,
+        "completed_objects": 12,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 6,
         "bowls_total": 6,
-        "cups_ok": 5,
+        "cups_ok": 6,
         "cups_total": 6
       },
       {
         "trial": 25,
         "total_objects": 16,
-        "completed_objects": 15,
-        "full_success": false,
+        "completed_objects": 16,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 8,
         "bowls_total": 8,
-        "cups_ok": 7,
+        "cups_ok": 8,
         "cups_total": 8
       },
       {
@@ -384,12 +384,12 @@
       {
         "trial": 32,
         "total_objects": 4,
-        "completed_objects": 3,
-        "full_success": false,
+        "completed_objects": 4,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 2,
         "bowls_total": 2,
-        "cups_ok": 1,
+        "cups_ok": 2,
         "cups_total": 2
       },
       {
@@ -417,12 +417,12 @@
       {
         "trial": 35,
         "total_objects": 16,
-        "completed_objects": 14,
-        "full_success": false,
+        "completed_objects": 16,
+        "full_success": true,
         "wrong_basket": 0,
         "bowls_ok": 8,
         "bowls_total": 8,
-        "cups_ok": 6,
+        "cups_ok": 8,
         "cups_total": 8
       },
       {
@@ -450,10 +450,10 @@
       {
         "trial": 38,
         "total_objects": 8,
-        "completed_objects": 7,
-        "full_success": false,
+        "completed_objects": 8,
+        "full_success": true,
         "wrong_basket": 0,
-        "bowls_ok": 3,
+        "bowls_ok": 4,
         "bowls_total": 4,
         "cups_ok": 4,
         "cups_total": 4
@@ -472,12 +472,12 @@
       {
         "trial": 40,
         "total_objects": 16,
-        "completed_objects": 11,
-        "full_success": false,
+        "completed_objects": 16,
+        "full_success": true,
         "wrong_basket": 0,
-        "bowls_ok": 4,
+        "bowls_ok": 8,
         "bowls_total": 8,
-        "cups_ok": 7,
+        "cups_ok": 8,
         "cups_total": 8
       }
     ]
@@ -485,10 +485,10 @@
   "single16": {
     "tables": 16,
     "total_objects": 16,
-    "completed_objects": 16,
-    "object_completion_rate": 1.0,
-    "full_success_tables": 16,
-    "full_success_rate": 1.0,
+    "completed_objects": 15,
+    "object_completion_rate": 0.9375,
+    "full_success_tables": 15,
+    "full_success_rate": 0.9375,
     "wrong_basket": 0,
     "tables_detail": [
       {
@@ -522,8 +522,8 @@
       {
         "trial": 5,
         "total_objects": 1,
-        "completed_objects": 1,
-        "full_success": true,
+        "completed_objects": 0,
+        "full_success": false,
         "wrong_basket": 0
       },
       {

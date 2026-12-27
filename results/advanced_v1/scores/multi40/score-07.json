@@ -1,23 +1,4 @@
 {
-  "trial": 7,
-  "frames": 1051,
-  "case": {
-    "id": "f04-2",
-    "seed": 1932007,
-    "counts": [
-      1,
-      1,
-      0,
-      2
-    ],
-    "columns": [
-      [
-        "black",
-        "gray"
-      ]
-    ],
-    "layout": "12debbb9b7b26eee374fe2e581f314be34703710acdb9753a5f314e1eb8aefd2"
-  },
   "score": {
     "total_objects": 4,
     "completed_objects": 4,
@@ -32,7 +13,7 @@
     "cups_total": 2,
     "cups_ok": 2,
     "cup_completion_rate": 1.0,
-    "min_cup_gap_m": 0.0634,
+    "min_cup_gap_m": 0.2784,
     "wrong_basket": 0,
     "per_object": {
       "black_0": {
@@ -41,10 +22,10 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0001,
+        "speed_m_s": 0.0,
         "xyz": [
-          6.6324,
-          2.7014,
+          6.641,
+          2.6982,
           0.7152
         ],
         "base_ok": true,
@@ -62,8 +43,8 @@
         "upright": 1.0,
         "speed_m_s": 0.0001,
         "xyz": [
-          6.7883,
-          2.7007,
+          6.7855,
+          2.6939,
           0.7152
         ],
         "base_ok": true,
@@ -78,13 +59,13 @@
         "color": "white",
         "in_target_basket": true,
         "in_wrong_basket": false,
-        "upright": 0.9998,
-        "speed_m_s": 0.0027,
+        "upright": 1.0,
+        "speed_m_s": 0.0018,
         "on_floor": true,
         "xyz": [
-          7.3775,
-          2.6597,
-          0.7159
+          7.0927,
+          2.6542,
+          0.7152
         ],
         "ok": true,
         "failure_reason": "ok"
@@ -94,17 +75,35 @@
         "color": "white",
         "in_target_basket": true,
         "in_wrong_basket": false,
-        "upright": 0.9981,
-        "speed_m_s": 0.0054,
+        "upright": 1.0,
+        "speed_m_s": 0.0016,
         "on_floor": true,
         "xyz": [
-          7.3205,
-          2.6874,
-          0.717
+          7.3709,
+          2.6441,
+          0.7152
         ],
         "ok": true,
         "failure_reason": "ok"
       }
     }
+  },
+  "frames": 1109,
+  "case": {
+    "id": "f04-2",
+    "seed": 1932007,
+    "counts": [
+      1,
+      1,
+      0,
+      2
+    ],
+    "columns": [
+      [
+        "black",
+        "gray"
+      ]
+    ],
+    "layout": "12debbb9b7b26eee374fe2e581f314be34703710acdb9753a5f314e1eb8aefd2"
   }
 }

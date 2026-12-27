@@ -1,23 +1,4 @@
 {
-  "trial": 12,
-  "frames": 922,
-  "case": {
-    "id": "f04-3",
-    "seed": 1932012,
-    "counts": [
-      1,
-      1,
-      2,
-      0
-    ],
-    "columns": [
-      [
-        "gray",
-        "black"
-      ]
-    ],
-    "layout": "13b7a73c2416502fdcbc4ac9db1ca3c6921fcf3cfe4ee01f5be9098e0ec36dea"
-  },
   "score": {
     "total_objects": 4,
     "completed_objects": 4,
@@ -32,7 +13,7 @@
     "cups_total": 2,
     "cups_ok": 2,
     "cup_completion_rate": 1.0,
-    "min_cup_gap_m": 0.071,
+    "min_cup_gap_m": 0.312,
     "wrong_basket": 0,
     "per_object": {
       "black_0": {
@@ -43,8 +24,8 @@
         "upright": 1.0,
         "speed_m_s": 0.0001,
         "xyz": [
-          6.6303,
-          2.6941,
+          6.6272,
+          2.6912,
           0.7152
         ],
         "base_ok": true,
@@ -62,8 +43,8 @@
         "upright": 1.0,
         "speed_m_s": 0.0001,
         "xyz": [
-          6.7941,
-          2.6944,
+          6.7887,
+          2.6936,
           0.7152
         ],
         "base_ok": true,
@@ -79,11 +60,11 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0049,
+        "speed_m_s": 0.0023,
         "on_floor": true,
         "xyz": [
-          7.0815,
-          2.778,
+          7.077,
+          2.7763,
           0.7152
         ],
         "ok": true,
@@ -95,16 +76,34 @@
         "in_target_basket": true,
         "in_wrong_basket": false,
         "upright": 1.0,
-        "speed_m_s": 0.0029,
+        "speed_m_s": 0.0014,
         "on_floor": true,
         "xyz": [
-          7.1487,
-          2.7551,
-          0.7153
+          7.389,
+          2.7808,
+          0.7152
         ],
         "ok": true,
         "failure_reason": "ok"
       }
     }
+  },
+  "frames": 926,
+  "case": {
+    "id": "f04-3",
+    "seed": 1932012,
+    "counts": [
+      1,
+      1,
+      2,
+      0
+    ],
+    "columns": [
+      [
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "13b7a73c2416502fdcbc4ac9db1ca3c6921fcf3cfe4ee01f5be9098e0ec36dea"
   }
 }
