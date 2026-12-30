@@ -1,3 +1,9 @@
+> **Group submission, Entry Level: Cutlery Arrangement.** Final policy: ACT on dataset V6, 296 / 300 (98.7%) on the public evaluation.
+> Development notes (Chinese): [README_zh.md](README_zh.md) · Reproducibility (Chinese): [REPRODUCIBILITY_zh.md](REPRODUCIBILITY_zh.md)
+> Advanced Level results: [advanced-v1-submit branch](https://github.com/chenpin716/physical-ai26-course-project/blob/advanced-v1-submit/results/advanced_v1/README.md)
+>
+> The original course README follows.
+
 # Robot Learning from Evaluation Feedback
 
 This repository provides a simulation-based learning framework for robot manipulation, covering three pick-and-place tasks. It includes tools for recording demonstrations in Isaac Lab using a provided state machine or keyboard teleoperation, verifying collected datasets, training imitation-learning policies with LeRobot, and evaluating trained policies using a provided rollout script.

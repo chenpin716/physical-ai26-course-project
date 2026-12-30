@@ -157,12 +157,46 @@ class CutleryArrangementEnvCfg(SingleArmFrankaTaskEnvCfg):
     reference_weights: dict[str, float] = {"name": 0.99, "color": 0.01}
     task_description_template: str = "place the {fork} on the left and the {knife} on the right of the plate."
 
+    def configure_collection(
+        self, *, vary_lighting: bool = False, public_area: bool = False, knife_near_fork: bool = False
+    ) -> None:
+        """Cover both the default recording area and the public evaluation area, or only the latter.
+
+        ``knife_near_fork`` keeps only scenes where the knife handle lies just left of the fork.
+        """
+        if public_area:
+            # knife x 6.90-7.00, y 3.10-3.20; fork x 7.00-7.10, y 3.00-3.10
+            self.scene.knife.init_state.pos = (6.95, 3.15, 0.75)
+            self.scene.fork.init_state.pos = (7.05, 3.05, 0.75)
+            knife_range = fork_range = {"x": (-0.05, 0.05), "y": (-0.05, 0.05)}
+        else:
+            # knife x 6.75-7.00, y 3.00-3.20; fork x 7.00-7.15, y 3.00-3.10
+            self.scene.knife.init_state.pos = (6.875, 3.10, 0.75)
+            self.scene.fork.init_state.pos = (7.075, 3.05, 0.75)
+            knife_range = {"x": (-0.125, 0.125), "y": (-0.10, 0.10)}
+            fork_range = {"x": (-0.075, 0.075), "y": (-0.05, 0.05)}
+        options = [
+            randomize_objects_apart(
+                pose_ranges={"knife": knife_range, "fork": fork_range},
+                min_distance=0.08,
+                max_retries=300 if knife_near_fork else 5,
+                gap_ranges={"x": (0.02, 0.08), "y": (-0.125, -0.04)} if knife_near_fork else None,
+            )
+        ]
+        if vary_lighting:
+            options.append(randomize_light_conditions(
+                "rect_light", intensity_range=(2500.0, 8000.0), color_variation=0.0,
+                textures=[], color_temperature_range=(3000.0, 6500.0),
+            ))
+        domain_randomization(self, random_options=options)
+
     def __post_init__(self) -> None:
         super().__post_init__()
         self.episode_length_s = 40  # graded episode length for this task
 
-        self.viewer.eye = (0.8, 0.87, 0.67)
-        self.viewer.lookat = (0.4, -1.3, -0.2)
+        # Look down at the plate and both utensils from across the table.
+        self.viewer.eye = (7.05, 4.15, 1.65)
+        self.viewer.lookat = (7.0, 2.85, 0.90)
         self.dynamic_reset_gripper_effort_limit = False
 
         self.scene.robot.init_state.pos = (7.0, 2.4, 0.6)

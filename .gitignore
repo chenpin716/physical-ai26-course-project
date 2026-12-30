@@ -42,3 +42,6 @@ stores/*
 # Private external task files
 private_tasks/*
 !private_tasks/.gitkeep
+
+# Local archive of the whole folder; never commit
+*.zip

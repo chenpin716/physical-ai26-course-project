@@ -33,6 +33,9 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser(description="State machine data generation for LeIsaac tasks.")
 parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to simulate.")
 parser.add_argument("--task", type=str, required=True, help="Name of the task.")
+parser.add_argument("--cutlery_profile", choices=("baseline", "positions", "positions-light", "public-light",
+                                                       "near-positions-light", "near-public-light"), default="baseline",
+                    help="Training-only randomization profile for the cutlery task.")
 parser.add_argument("--seed", type=int, default=None, help="Seed for the environment.")
 parser.add_argument("--record", action="store_true", help="Whether to enable record function.")
 parser.add_argument("--step_hz", type=int, default=60, help="Environment stepping rate in Hz.")
@@ -46,6 +49,7 @@ parser.add_argument(
     default=0,
     help="Number of episodes to run (successful or not).",
 )
+parser.add_argument("--min_successes", type=int, help="Stop after this many saved LeRobot episodes, including resumed data.")
 parser.add_argument("--quality", action="store_true", help="Whether to enable quality render mode.")
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
@@ -53,6 +57,13 @@ parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+if args_cli.cutlery_profile != "baseline" and args_cli.task != "HCIS-CutleryArrangement-SingleArm-v0":
+    parser.error("--cutlery_profile is only available for HCIS-CutleryArrangement-SingleArm-v0")
+if args_cli.min_successes is not None:
+    if not (args_cli.record and args_cli.use_lerobot_recorder):
+        parser.error("--min_successes requires --record --use_lerobot_recorder")
+    if not 1 <= args_cli.min_successes <= args_cli.num_demos:
+        parser.error("--min_successes must be between 1 and --num_demos")
 
 app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
@@ -212,6 +223,13 @@ def _on_episode_done(
 
     try:
         success_mask = sm.success_mask(env).bool()
+        if args_cli.cutlery_profile != "baseline":
+            # The recorder replaces the live termination term. Use the task's
+            # original two placement boxes as an additional dataset filter.
+            from simulator.tasks.cutlery_arrangement.cutlery_arrangement_env_cfg import TerminationsCfg
+
+            target = TerminationsCfg().success
+            success_mask &= target.func(env, **target.params)
     except Exception as e:
         print("Success check failed:", e)
         success_mask = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
@@ -230,8 +248,14 @@ def _on_episode_done(
         start_record_state = False
 
     if args_cli.record and success:
-        auto_terminate(env, success_mask)
-        current_recorded_demo_count += sum(successes)
+        export_mask = success_mask
+        if args_cli.min_successes is not None:
+            # Limit the final parallel export without changing the reported task outcomes.
+            saved = env.recorder_manager._dataset_file_handler.get_num_episodes()
+            remaining = args_cli.min_successes - saved
+            export_mask = success_mask & (success_mask.cumsum(dim=0) <= remaining)
+        auto_terminate(env, export_mask)
+        current_recorded_demo_count += int(export_mask.sum().item())
     else:
         auto_terminate(env, False)
 
@@ -253,6 +277,12 @@ def _on_episode_done(
     env.reset()
     sm.reset()
     auto_terminate(env, False)
+
+    if args_cli.min_successes is not None:
+        saved = env.recorder_manager._dataset_file_handler.get_num_episodes()
+        print(f"Saved LeRobot episodes: {saved}/{args_cli.min_successes}", flush=True)
+        if saved >= args_cli.min_successes:
+            return next_episode_idx, saved, start_record_state, True, successes
 
     # This round ran episodes next_episode_idx .. next_episode_idx + num_envs - 1.
     if next_episode_idx + env.num_envs - 1 >= total_episodes:
@@ -279,6 +309,12 @@ def main():
         os.makedirs(output_dir)
 
     env_cfg = parse_env_cfg(task_name, device=args_cli.device, num_envs=args_cli.num_envs)
+    if args_cli.cutlery_profile != "baseline":
+        env_cfg.configure_collection(
+            vary_lighting=args_cli.cutlery_profile.endswith("-light"),
+            public_area=args_cli.cutlery_profile.endswith("public-light"),
+            knife_near_fork=args_cli.cutlery_profile.startswith("near-"),
+        )
     # Same action space, gravity and gripper settings as scripts/rollout.py.
     env_cfg.use_teleop_device(device)
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
@@ -313,6 +349,12 @@ def main():
         resume_recorded_demo_count = env.recorder_manager._dataset_file_handler.get_num_episodes()
         print(f"Resume recording from existing dataset file with {resume_recorded_demo_count} demonstrations.")
     current_recorded_demo_count = resume_recorded_demo_count
+    if args_cli.min_successes is not None and resume_recorded_demo_count >= args_cli.min_successes:
+        print(f"Already saved {resume_recorded_demo_count} episodes. Exiting the app.")
+        env.recorder_manager.finalize()
+        env.close()
+        simulation_app.close()
+        return
 
     next_episode_idx = min(resume_recorded_demo_count, len(episodes))
     if next_episode_idx >= len(episodes):
@@ -396,12 +438,16 @@ def main():
         print("[INFO] Cleaning up resources...")
     finally:
         signal.signal(signal.SIGINT, original_sigint_handler)
+        if args_cli.min_successes is not None:
+            saved = env.recorder_manager._dataset_file_handler.get_num_episodes()
         if args_cli.record and hasattr(env.recorder_manager, "finalize"):
             env.recorder_manager.finalize()
         env.close()
         simulation_app.close()
 
     print(f"Successful episodes: {success_ID}")
+    if args_cli.min_successes is not None and saved < args_cli.min_successes:
+        raise RuntimeError(f"Target not reached. Saved {saved}/{args_cli.min_successes} episodes.")
 
 
 if __name__ == "__main__":

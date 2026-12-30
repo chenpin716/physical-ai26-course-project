@@ -210,6 +210,7 @@ def reset_objects_apart(
     pose_ranges: dict[str, dict[str, tuple[float, float]]],
     min_distance: float,
     max_retries: int,
+    gap_ranges: dict[str, tuple[float, float]] | None = None,
 ):
     """Reset several objects to uniform random poses that keep them apart.
 
@@ -256,7 +257,12 @@ def reset_objects_apart(
         xy = torch.stack([defaults[name][idx, :2] + offsets[name][:, :2] for name in names], dim=1)
         dist = torch.cdist(xy, xy)
         dist = dist + torch.eye(len(names), device=device) * min_distance
-        return (dist < min_distance).flatten(1).any(dim=1)
+        rejected = (dist < min_distance).flatten(1).any(dim=1)
+        if gap_ranges is not None:
+            limits = torch.tensor([gap_ranges["x"], gap_ranges["y"]], device=device)
+            gap = xy[:, 1] - xy[:, 0]
+            rejected |= ((gap < limits[:, 0]) | (gap > limits[:, 1])).any(dim=1)
+        return rejected
 
     stored = getattr(env, "_rollout_object_offsets", {})
     if rollout_ids and rollout_ids[0] is not None and not _is_explicit_rollout_reset(env):
@@ -302,6 +308,7 @@ def randomize_objects_apart(
     pose_ranges: dict[str, dict[str, tuple[float, float]]],
     min_distance: float,
     max_retries: int = 5,
+    gap_ranges: dict[str, tuple[float, float]] | None = None,
 ) -> EventTerm:
     """Reset event: uniform random poses for several objects, resampled when two spawn too close.
 
@@ -310,9 +317,11 @@ def randomize_objects_apart(
             from the object's ``init_state``.
         min_distance: Smallest allowed xy distance (m) between any two of these objects' root positions.
         max_retries: How many times an env with objects too close is resampled.
+        gap_ranges: Optional limits (keys ``x`` and ``y``) on the second object's position minus the first's.
     """
     return EventTerm(
         func=reset_objects_apart,
         mode="reset",
-        params={"pose_ranges": pose_ranges, "min_distance": min_distance, "max_retries": max_retries},
+        params={"pose_ranges": pose_ranges, "min_distance": min_distance, "max_retries": max_retries,
+                "gap_ranges": gap_ranges},
     )

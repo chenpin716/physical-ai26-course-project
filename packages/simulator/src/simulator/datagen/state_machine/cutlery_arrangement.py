@@ -60,6 +60,14 @@ _GRASP_RETREAT_PER_OBJECT: dict[str, float] = {
     "knife": 0.025,
 }
 
+# A finger that comes down on the knife handle keeps the hand too high to grasp the fork. When the
+# knife lies just left of the fork, grasp the fork nearer the robot, where the fingers clear it.
+# The extra retreat (m) fades in and out over the gap "fork - knife" (m), so that similar scenes
+# get similar grasps. Each range reads: none, full, full, none.
+_FORK_EXTRA_RETREAT = 0.04
+_KNIFE_GAP_X = (0.01, 0.03, 0.065, 0.08)
+_KNIFE_GAP_Y = (-0.15, -0.11, -0.04, 0.0)
+
 _PLACE_OFFSET = 0.10
 
 _SUCCESS_MAX_DIST_XY = 0.15
@@ -76,9 +84,10 @@ _FRANKA_REST_JOINT_POS = {
     "panda_finger_joint2": 0.04,
 }
 
-# Pick order: fork first (place on +y / left of plate), then knife (place on -y / right)
-_PICK_ORDER = (_KNIFE_NAME, _FORK_NAME)
-_PLACE_X_SIGNS = (+1.0, -1.0)  # fork → +x of plate, knife → -x of plate
+# Pick order: fork first (place at -x / left of plate), then knife (place at +x / right). The fork
+# starts where the knife is placed, so a knife placed first can land on it and be dragged away.
+_PICK_ORDER = (_FORK_NAME, _KNIFE_NAME)
+_PLACE_X_SIGNS = (-1.0, +1.0)  # fork → -x of plate, knife → +x of plate
 
 _PHASE_DURATIONS_PER_OBJECT = (180, 130, 20, 160, 170, 15, 50)
 _PHASES_PER_OBJECT = len(_PHASE_DURATIONS_PER_OBJECT)
@@ -101,7 +110,7 @@ def _shortest_quat(quat: torch.Tensor) -> torch.Tensor:
 def _retreat_xy_toward(
     target_pos_w: torch.Tensor,
     anchor_pos_w: torch.Tensor,
-    distance: float,
+    distance: float | torch.Tensor,
 ) -> torch.Tensor:
     """Pull ``target_pos_w`` xy toward ``anchor_pos_w`` by ``distance`` metres."""
     out = target_pos_w.clone()
@@ -109,6 +118,18 @@ def _retreat_xy_toward(
     norm = torch.linalg.norm(delta_xy, dim=-1, keepdim=True).clamp_min(1e-6)
     out[:, :2] -= distance * (delta_xy / norm)
     return out
+
+
+def _fade(value: torch.Tensor, x0: float, x1: float, x2: float, x3: float) -> torch.Tensor:
+    """0 below x0, rising to 1 at x1, 1 until x2, falling back to 0 at x3."""
+    return torch.minimum((value - x0) / (x1 - x0), (x3 - value) / (x3 - x2)).clamp(0.0, 1.0)
+
+
+def _fork_extra_retreat(fork_pos_w: torch.Tensor, knife_pos_w: torch.Tensor) -> torch.Tensor:
+    """(num_envs, 1) extra retreat that keeps the open fingers off a knife lying beside the fork."""
+    gap = fork_pos_w[:, :2] - knife_pos_w[:, :2]
+    weight = _fade(gap[:, 0], *_KNIFE_GAP_X) * _fade(gap[:, 1], *_KNIFE_GAP_Y)
+    return (_FORK_EXTRA_RETREAT * weight).unsqueeze(-1)
 
 
 def _yaw_from_quat_wxyz(quat_wxyz: torch.Tensor) -> torch.Tensor:
@@ -168,6 +189,8 @@ class CutleryArrangementStateMachine(StateMachineBase):
         self._rest_joint_pos: torch.Tensor | None = None
         self._rest_ee_pos_w: torch.Tensor | None = None
         self._initial_ee_pos_w: torch.Tensor | None = None
+        self._lift_start_pos_w: torch.Tensor | None = None
+        self._extra_retreat: torch.Tensor | None = None
         self._gripper_down_yaw_w: torch.Tensor | None = None
         self._gripper_down_yaw_offset_w: torch.Tensor | None = None
         self._current_object_idx: int = 0
@@ -252,6 +275,9 @@ class CutleryArrangementStateMachine(StateMachineBase):
 
         if self._step_count == 0 and self._event == 0:
             self._initial_ee_pos_w = self._ee_pos_w(robot).clone()
+            self._extra_retreat = _fork_extra_retreat(
+                env.scene[_FORK_NAME].data.root_pos_w, env.scene[_KNIFE_NAME].data.root_pos_w
+            )
 
         phase_in_cycle = self._event % _PHASES_PER_OBJECT
 
@@ -263,6 +289,11 @@ class CutleryArrangementStateMachine(StateMachineBase):
             obj_quat_w.dtype,
             yaw_offset=_GRASP_YAW_OFFSET,
         )
+
+        if obj_name == _FORK_NAME:
+            # Shift the whole fork cycle, so the fork is still put down at the same spot.
+            obj_pos_w = _retreat_xy_toward(obj_pos_w, robot_root_pos_w, self._extra_retreat)
+            place_target_w = _retreat_xy_toward(place_target_w, robot_root_pos_w, self._extra_retreat)
 
         grasp_anchor_w = _retreat_xy_toward(
             obj_pos_w,
@@ -277,7 +308,11 @@ class CutleryArrangementStateMachine(StateMachineBase):
         elif phase_in_cycle == 2:
             target_pos_w, gripper_cmd = self._phase_grasp(grasp_anchor_w, num_envs, device)
         elif phase_in_cycle == 3:
-            target_pos_w, gripper_cmd = self._phase_lift(obj_pos_w, num_envs, device)
+            # Freeze the lift goal at the grasp position. The object moves with the hand, so a goal
+            # above its live position keeps rising until a far reach straightens the arm.
+            if self._step_count == 0:
+                self._lift_start_pos_w = obj_pos_w
+            target_pos_w, gripper_cmd = self._phase_lift(self._lift_start_pos_w, num_envs, device)
         elif phase_in_cycle == 4:
             target_pos_w, gripper_cmd = self._phase_move_above_place(place_target_w, num_envs, device)
         elif phase_in_cycle == 5:
@@ -365,6 +400,8 @@ class CutleryArrangementStateMachine(StateMachineBase):
         self._event = 0
         self._current_object_idx = 0
         self._initial_ee_pos_w = None
+        self._lift_start_pos_w = None
+        self._extra_retreat = None
         self._gripper_down_yaw_w = None
         self._gripper_down_yaw_offset_w = None
 

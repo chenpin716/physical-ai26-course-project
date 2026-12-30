@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 from rdflib import RDF, URIRef
@@ -69,10 +70,17 @@ def _write_figures(args: argparse.Namespace, store, result, **kinds) -> None:
             print(f"  {path}")
 
 
+def _json_number(value):
+    # RDF decimal literals in coverage findings should remain JSON numbers.
+    if isinstance(value, Decimal):
+        return float(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 def _write_json(args: argparse.Namespace, result) -> None:
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(result.to_dict(), indent=2) + "\n")
+        args.json.write_text(json.dumps(result.to_dict(), indent=2, default=_json_number) + "\n")
 
 
 def _print_reports(args: argparse.Namespace, reports: list[tuple[str, object]]) -> None:

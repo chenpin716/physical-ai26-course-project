@@ -1,0 +1,45 @@
+# Baseline coverage targets based on eval/cutlery_arrangement_eval.py
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis .
+
+spec:object_pose_axis cp:hasRequirement spec:fork_requirement .
+
+spec:fork_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:fork ;
+    cp:hasAreaConfiguration spec:fork_area ;
+
+    cp:minEpisodesPerCell 2 .
+
+spec:fork a cp:TaskObject ;
+    cp:name "fork" .
+
+spec:fork_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:fork_grid ;
+
+    cp:areaXMin 7.0 ; cp:areaXMax 7.15 ;
+    cp:areaYMin 3.0 ; cp:areaYMax 3.1 .
+
+spec:fork_grid a cp:CoverageGrid ;
+    cp:numCellW 3 ; cp:numCellH 2 .
+
+spec:object_pose_axis cp:hasRequirement spec:knife_requirement .
+
+spec:knife_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:knife ;
+    cp:hasAreaConfiguration spec:knife_area ;
+
+    cp:minEpisodesPerCell 2 .
+
+spec:knife a cp:TaskObject ;
+    cp:name "knife" .
+
+spec:knife_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:knife_grid ;
+
+    cp:areaXMin 6.75 ; cp:areaXMax 7.0 ;
+    cp:areaYMin 3.0 ; cp:areaYMax 3.2 .
+
+spec:knife_grid a cp:CoverageGrid ;
+    cp:numCellW 5 ; cp:numCellH 4 .

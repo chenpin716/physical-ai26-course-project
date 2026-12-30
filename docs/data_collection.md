@@ -73,6 +73,7 @@ python scripts/datagen/generate.py \
 |---|---|
 | `--task` | One of the three task ids. |
 | `--num_demos` | Number of attempts, successful or not (required, at least 1). Counted over all environments and rounded up to whole rounds of `--num_envs`. |
+| `--min_successes` | Optional with LeRobot recording. Stop after a round saves enough successful episodes, including prior episodes on resume. For example, `--min_successes 300 --num_demos 600` targets 300 saved episodes within the attempt budget. The last round only exports the remaining number needed. |
 | `--num_envs` | Environments simulated in parallel (default 1); see below. |
 | `--record --use_lerobot_recorder --lerobot_dataset_repo_id ${HF_USER}/<repo_name>` | Record into `datasets/${HF_USER}/<repo_name>`. Without `--record`, the state machine runs and nothing is saved. |
 | `--resume` | Append to an existing dataset with the same id. Its episodes count toward `--num_demos`. |

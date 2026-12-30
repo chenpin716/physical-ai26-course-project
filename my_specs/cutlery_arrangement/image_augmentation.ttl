@@ -1,0 +1,17 @@
+# Baseline coverage targets based on eval/cutlery_arrangement_eval.py
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:image_augmentation_axis a cp:ImageAugmentationAxis .
+
+spec:image_augmentation_axis cp:hasRequirement spec:rect_light_requirement .
+
+spec:rect_light_requirement a cp:LightingRequirement ;
+    cp:lightName "rect_light" ;
+
+    cp:intensityMin 2500 ; cp:intensityMax 8000 ;
+    cp:colorTemperatureMin 3000 ; cp:colorTemperatureMax 6500 ;
+
+    cp:numBinsIntensity 3 ; cp:numBinsColorTemperature 3 ;
+
+    cp:minEpisodesPerCell 2 .

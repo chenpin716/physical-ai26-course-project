@@ -159,6 +159,7 @@ parser.add_argument(
 )
 
 
+parser.add_argument("--trace_cutlery", action="store_true", help="Save gripper and utensil trajectories beside the rollout log.")
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 
@@ -731,6 +732,12 @@ def main():
         # first ``batch`` envs are counted.  Mark the remainder inactive so a
         # slow/failed extra env cannot keep the round alive or affect results.
         done_mask[batch:] = True
+        if args_cli.trace_cutlery:
+            robot = env.scene["robot"]
+            fingers = robot.find_bodies(".*finger.*")[0]
+            if len(fingers) != 2:
+                raise ValueError(f"Expected two finger bodies, got {robot.body_names}")
+            trace = []
 
         while simulation_app.is_running():
             with torch.inference_mode():
@@ -742,6 +749,11 @@ def main():
                     obs_dict["policy"], language_instruction
                 )
                 actions = policy.get_action(policy_obs_dict).to(env.device)
+                if args_cli.trace_cutlery:
+                    origin = env.scene.env_origins
+                    mid = robot.data.body_pos_w[:, fingers].mean(dim=1) - origin
+                    objects = [env.scene[name].data.root_pos_w - origin for name in ("knife", "fork", "plate")]
+                    trace.append(torch.cat([mid, *objects, robot.data.joint_pos, actions, done_mask[:, None]], dim=1)[:batch])
                 obs_dict, _, reset_terminated, reset_time_outs, _ = env.step(actions)
 
                 newly_done = (reset_terminated | reset_time_outs) & ~done_mask
@@ -758,6 +770,13 @@ def main():
             instruction = language_instruction[e] if isinstance(language_instruction, list) else language_instruction
             rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction)
         rollout_log.flush()
+        if args_cli.trace_cutlery and trace:
+            samples = torch.stack(trace).cpu().numpy()
+            path = _Path(rollout_log.path).with_suffix(f".{episodes_done:03d}.npz")
+            np.savez_compressed(path, fingers=samples[:, :, :3], knife=samples[:, :, 3:6],
+                                fork=samples[:, :, 6:9], plate=samples[:, :, 9:12],
+                                joints=samples[:, :, 12:21], actions=samples[:, :, 21:29],
+                                done=samples[:, :, 29].astype(bool))
 
         round_success = int(success_mask[:batch].sum().item())
         success_count += round_success

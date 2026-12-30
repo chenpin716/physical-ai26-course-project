@@ -1,0 +1,14 @@
+model	evaluation	seeds	successes	episodes	rate_percent	ci95_low	ci95_high
+DP-V1	public	42	0	50	0.0	0.0	7.1
+DP-V2	public	42	0	50	0.0	0.0	7.1
+DP-V3	public	42	15	50	30.0	19.1	43.8
+ACT-V3	public	42,43	84	100	84.0	75.6	89.9
+ACT-V4	public	42,43	99	100	99.0	94.6	99.8
+ACT-V5	public	42,43,44,45,46,47	295	300	98.3	96.2	99.3
+ACT-V5	public	44,45,46,47	197	200	98.5	95.7	99.5
+ACT-V6	public	42,43,44,45,46,47	296	300	98.7	96.6	99.5
+ACT-V4	extended	42	16	50	32.0	20.8	45.8
+ACT-V5	extended	42	47	50	94.0	83.8	97.9
+ACT-V6	extended	42	49	50	98.0	89.5	99.6
+ACT-V5	close	42	44	50	88.0	76.2	94.4
+ACT-V6	close	42	49	50	98.0	89.5	99.6
