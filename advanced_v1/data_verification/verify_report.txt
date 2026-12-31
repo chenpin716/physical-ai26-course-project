@@ -1,5 +1,5 @@
 Dataset: adv45-v1-p2-recap300 (300 episodes, 819,931 total frames, 728,583 scored frames)
-Spec:    my_specs/tableware_sorting_v1/long_horizon_subtask.ttl
+Spec:    advanced_v1/data_verification/long_horizon_subtask.ttl
 Status:  PASSED (0 violations, 0 errors)
 
 === Atomic Sub-Task Coverage (LH-SUBTASK) ===

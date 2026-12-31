@@ -2,7 +2,7 @@
 
 本目錄收錄期末專案 **Advanced Level（多物件杯碗分類與疊放）** 的官方閉迴路評估結果、逐桌評分紀錄、閉迴路 Rollout 影片與終局視覺拼圖。
 
-> **說明：** 本分支已補齊課程專案 **§2.2 與 §6.4 全部要求**，並依功能分層整理：模擬環境（[`color16/`](../../color16/README.md)）、資料收集／四階段訓練／官方評分（[`scripts/advanced_v1/`](../../scripts/advanced_v1/README.md)）、閉迴路評估與固定題庫（[`eval/advanced_v1/`](../../eval/advanced_v1/README.md)）、**擴充版 STAR-Gen RDF/SHACL 資料檢查工具與實跑報告**（`packages/data_verification/`、`my_specs/tableware_sorting_v1/`、`results/advanced_v1/data_verification/`）、完整安裝與重現指南（[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)）、Loss 曲線圖、官方評分與純淨無遮罩 Rollout 影片。
+> **說明：** 本資料夾 `advanced_v1/` 集中收錄課程專案 **Advanced Level（V1）** 的全部 **§2.2 與 §6.4** 繳交內容：模擬環境與評分（[`env/`](env/color16/README.md)）、自動收資料（[`datagen/`](datagen/)）、4 階段訓練（[`training/`](training/)）、純 RGB 閉迴路評估與固定題庫（[`eval/`](eval/README.md)）、擴充版 STAR-Gen RDF/SHACL 資料驗證與實跑結果（[`data_verification/`](data_verification/verify_report.txt)）、安裝與重現指南（[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)）、Loss 曲線圖、官方評分與純淨無遮罩 Rollout 影片。
 
 ---
 
@@ -74,7 +74,7 @@ Advanced Level 全部示範資料皆在 Isaac Sim 內以 **100% 自動化運動�
 
 ### 擴充版資料檢查工具與實測結果（STAR-Gen RDF/SHACL 進階擴充）
 
-我們正式擴充課程提供的 `packages/data_verification/`，新增 **`cp:LongHorizonSubtaskAxis`（`LH-SUBTASK`）** 驗證軸（含 `ontology.ttl`、`shapes.ttl`、`coverage.py`、SPARQL 查詢 [`queries/subtask_coverage.rq`](../../queries/subtask_coverage.rq) 與單元測試 [`tests/test_long_horizon_subtask_verification.py`](../../tests/test_long_horizon_subtask_verification.py)，全部 **70/70** 項測試通過），並實際對最終訓練集 `adv45-v1-p2-recap300`（`300` 筆、`819,931` 總影格、`728,583` 計分影格）執行 [`my_specs/tableware_sorting_v1/long_horizon_subtask.ttl`](../../my_specs/tableware_sorting_v1/long_horizon_subtask.ttl) 驗證：
+我們正式擴充課程提供的 `packages/data_verification/`，新增 **`cp:LongHorizonSubtaskAxis`（`LH-SUBTASK`）** 驗證軸（含 `ontology.ttl`、`shapes.ttl`、`coverage.py`、SPARQL 查詢 [`queries/subtask_coverage.rq`](../queries/subtask_coverage.rq) 與單元測試 [`tests/test_long_horizon_subtask_verification.py`](../tests/test_long_horizon_subtask_verification.py)，全部 **70/70** 項測試通過），並實際對最終訓練集 `adv45-v1-p2-recap300`（`300` 筆、`819,931` 總影格、`728,583` 計分影格）執行 [`data_verification/long_horizon_subtask.ttl`](data_verification/long_horizon_subtask.ttl) 驗證：
 
 - **驗證結論：** **PASSED（10/10 項規格全數達標，0 項 SHACL 違規，0 項錯誤）**
   - **5 句原子指令**：每句皆涵蓋 `296–298 / 300` 桌，全部超越最低桌數與影格門檻。
@@ -166,27 +166,21 @@ Advanced Level 全部示範資料皆在 Isaac Sim 內以 **100% 自動化運動�
 ## 6. 檔案結構
 
 ```text
-results/advanced_v1/
-├── README.md                          # 本成果報告（繁體中文）
+advanced_v1/
+├── README.md                          # 本成果報告（繁體中文總覽）
 ├── REPORT_SECTION_6_4_DRAFT.md        # 英文報告初稿（對齊 §6.4 架構、資料、超參數與實驗設定）
-├── videos/
-│   ├── rollout_4obj_full_clear.mp4    # 4 件桌閉迴路全清示範影片（純淨無遮罩）
-│   ├── rollout_8obj_full_clear.mp4    # 8 件桌閉迴路全清示範影片（純淨無遮罩）
-│   ├── rollout_12obj_full_clear.mp4   # 12 件桌閉迴路全清示範影片（純淨無遮罩）
-│   └── rollout_16obj_full_clear.mp4   # 16 件桌閉迴路全清示範影片（純淨無遮罩）
-├── figures/
-│   ├── system_architecture.png        # 高階閉迴路系統架構圖（五階段雙迴圈）
-│   ├── training_loss_curves.png       # 四階段訓練 Loss 與最終階段 Cosine LR 曲線圖
-│   ├── before_after_full_clear.png    # 4 桌 16 件全清（初始 vs. 終局對照）
-│   ├── failure_cases_comparison.png   # 全部 4 桌未全清案例（初始 vs. 終局對照）
-│   ├── highlights_full_clear.png      # 4 桌 16 件全清終局展示圖
-│   ├── multi40_initial_frames.png     # 多物件 40 桌初始桌面拼圖（T01–T40）
-│   ├── multi40_final_frames.png       # 多物件 40 桌終局拼圖（T01–T40）
-│   └── single16_final_frames.png      # 單件 16 桌終局拼圖（T01–T16）
-└── scores/
-    ├── summary.json                   # 彙整官方評分摘要
-    ├── multi40/score-01..40.json      # 多物件 40 桌官方評分原檔
-    └── single16/score-01..16.json     # 單件 16 桌官方評分原檔
+├── REPRODUCIBILITY.md                 # 安裝步驟、固定種子／題庫切分、端對端重現步驟清單（§2.2）
+├── env/                               # 模擬環境與官方終局計分器
+│   ├── color16/                       #   Isaac Lab color16 場景、雙視角 Dynamic Mask、安全控制（tests/ 在內）
+│   ├── evaluate_color16.py            #   獨立官方終局評分器
+│   └── run_eval_color16.sh
+├── datagen/                           # 自動化模擬專家收資料與 LeRobot v3 合併腳本
+├── training/                          # 4 階段 Pi0.5 全參數訓練程式與 Slurm 腳本（累計 83k 步）
+├── eval/                              # 純 RGB 閉迴路評估（SAM 3.1 / DP / SADP / 記憶）＋ panels/ 固定題庫
+├── data_verification/                 # 進階資料驗證規格檔（.ttl）與實跑報告（JSON / TXT / SPARQL）
+├── figures/                           # 架構圖、Loss 曲線、資料驗證涵蓋率圖、40 桌與失分案例拼圖
+├── videos/                            # 4 / 8 / 12 / 16 件桌全清示範影片（純淨無遮罩）
+└── scores/                            # 官方 40 桌＋單件 16 桌原始評分 JSON
 ```
 
 ---

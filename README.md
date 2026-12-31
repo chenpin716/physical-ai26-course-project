@@ -3,15 +3,19 @@
 > ### Advanced Level (V1) — Multi-Object Tableware Sorting & Stacking (`advanced-v1-submit`)
 > **Official 40-Table Benchmark (`multi40`):** **330 / 336 objects (98.2%)**, **36 / 40 full-table clear (90.0%)**, **0 wrong basket**, **168 / 168 cups (100%)**.
 >
-> | Quick Entry | Path | Contents |
-> |---|---|---|
-> | **Results & Summary (中文)** | [`results/advanced_v1/README.md`](results/advanced_v1/README.md) | 40-table official scores, architecture, training hyperparameters, loss curves, clean rollout videos |
-> | **§6.4 English Report Draft** | [`results/advanced_v1/REPORT_SECTION_6_4_DRAFT.md`](results/advanced_v1/REPORT_SECTION_6_4_DRAFT.md) | Copy-pasteable English report sections aligned with Course Specification §6.4 |
-> | **§2.2 Setup & Reproducibility** | [`results/advanced_v1/REPRODUCIBILITY.md`](results/advanced_v1/REPRODUCIBILITY.md) | Installation, fixed seeds/panels, train–eval split, end-to-end checklist |
-> | **Simulation Env & Core** | [`color16/`](color16/README.md) | Isaac Lab `color16` scene, layout generator, dual-view mask, safety guards (`tests/` inside) |
-> | **Datagen / Training / Scorer** | [`scripts/advanced_v1/`](scripts/advanced_v1/README.md) | `datagen/`, `training/` (4-stage Pi0.5 `83k` steps), `eval/` (`evaluate_color16.py`) |
-> | **Closed-Loop Eval & Panels** | [`eval/advanced_v1/`](eval/advanced_v1/README.md) | Pure-RGB closed-loop controller (`eval_adv45_joint.py`) & fixed 40+16 table panels |
-> | **Extended Data Verification** | [`packages/data_verification/`](packages/data_verification/src/data_verification/axes/long_horizon_subtask/), [`my_specs/tableware_sorting_v1/`](my_specs/tableware_sorting_v1/long_horizon_subtask.ttl), [`results/advanced_v1/data_verification/`](results/advanced_v1/data_verification/verify_report.txt) | New `LH-SUBTASK` STAR-Gen RDF/SHACL axis (**70/70 tests pass**, **10/10 dataset checks PASSED**) |
+> All Advanced Level deliverables are organized under the single top-level folder **[`advanced_v1/`](advanced_v1/README.md)**:
+>
+> | Folder / File | Contents |
+> |---|---|
+> | [`advanced_v1/README.md`](advanced_v1/README.md) | 中文總覽：架構、40 桌官方成績、§6.4 訓練超參數與 Loss 曲線、Rollout 影片 |
+> | [`advanced_v1/REPORT_SECTION_6_4_DRAFT.md`](advanced_v1/REPORT_SECTION_6_4_DRAFT.md) | 英文 §6.4 報告初稿（含資料集統計、超參數表、Loss 曲線與驗證結果） |
+> | [`advanced_v1/REPRODUCIBILITY.md`](advanced_v1/REPRODUCIBILITY.md) | §2.2 安裝步驟、固定隨機種子／題庫切分、端對端重現清單 |
+> | [`advanced_v1/env/`](advanced_v1/env/color16/README.md) | Isaac Lab `color16` 模擬環境、雙視角 Dynamic Mask 與官方終局計分器 (`evaluate_color16.py`) |
+> | [`advanced_v1/datagen/`](advanced_v1/datagen/) | 自動化專家資料收集與 LeRobot v3 合併腳本 |
+> | [`advanced_v1/training/`](advanced_v1/training/) | 4 階段 Pi0.5 全參數訓練程式與 Slurm 腳本（累計 83,000 步） |
+> | [`advanced_v1/eval/`](advanced_v1/eval/README.md) | 純 RGB 閉迴路評估與控制（SAM 3.1 / DP / SADP / 記憶）＋固定 40+16 桌題庫 (`panels/`) |
+> | [`advanced_v1/data_verification/`](advanced_v1/data_verification/verify_report.txt) | 進階資料驗證規格檔與實跑結果（擴充 `packages/data_verification/` 新增 `LH-SUBTASK` 軸，**70/70 測試通過**、**10/10 達標**） |
+> | [`advanced_v1/figures/`](advanced_v1/figures/) · [`videos/`](advanced_v1/videos/) · [`scores/`](advanced_v1/scores/) | 架構圖、Loss／驗證圖、4/8/12/16 件純淨無遮罩 Rollout 影片與官方逐桌 JSON 評分 |
 
 ---
 
