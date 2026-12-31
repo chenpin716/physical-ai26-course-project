@@ -7,10 +7,10 @@ import random
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "eval143"))
+sys.path.insert(0, str(HERE))
 import panel143
 
-PANEL = HERE / "fresh_panel.json"
+PANEL = HERE / "panels" / "multi20_panel_b.json"
 SEED = 1932001
 
 

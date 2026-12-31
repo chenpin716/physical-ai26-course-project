@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 
 
-def verify(root, step, count, panel="eval143/panel.json"):
-    prefix = Path(__file__).resolve().parents[3]
+def verify(root, step, count, panel="panels/multi20_panel_a.json"):
+    prefix = Path(__file__).resolve().parent
     cases = json.loads((prefix/panel).read_text())
     src = "smoke_profile.json" if count == 2 else "summary.json"
     data = json.loads((root/src).read_text())

@@ -26,12 +26,17 @@ from hybrid.vision import Reobserve
 from probe91 import snapshot, Actor, BASE, OUT, sha, STEP as SNAPSHOT, JOB
 from sim91 import HERE, SEED, step
 
-SAM = (
-    Path.home()
-    / ".cache/huggingface/hub/models--facebook--sam3.1/snapshots/daa63191845a41281374e725f4c9e51c7a824460/sam3.1_multiplex.pt"
+SAM = Path(
+    os.environ.get(
+        "SAM31_CHECKPOINT",
+        str(
+            Path.home()
+            / ".cache/huggingface/hub/models--facebook--sam3.1/snapshots/daa63191845a41281374e725f4c9e51c7a824460/sam3.1_multiplex.pt"
+        ),
+    )
 )
-REPO = (
-    Path.home() / "Documents/Physical AI/physicalai26-hw/physical-ai26-course-project"
+REPO = Path(
+    os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[2]))
 )
 RESULT = OUT / "dev16-r1"
 

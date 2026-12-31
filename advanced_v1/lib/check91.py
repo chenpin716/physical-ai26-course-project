@@ -1,8 +1,12 @@
 """Verify the full Pi0.5 module graph and every base tensor shape on CPU."""
 
+import os
 from pathlib import Path
 import torch
-from transformers.models.siglip import check
+try:
+    from transformers.models.siglip import check
+except ImportError:
+    check = None
 from lerobot.policies.pi05.modeling_pi05 import PI05Policy
 from data46 import config, HORIZON
 from model46 import HEAD, TIED
@@ -10,7 +14,7 @@ from safetensors import safe_open
 from policy90 import runtime
 from fetch91 import need
 
-BASE = Path("/mnt/data2tb/adv45-pi05-base-044")
+BASE = Path(os.environ.get("PI05_BASE_DIR", "lerobot/pi05_base"))
 
 
 def preflight():

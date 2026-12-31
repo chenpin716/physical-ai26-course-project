@@ -18,7 +18,7 @@ def panel():
     from color16.layout import sample, BASKET_PROFILE
     from scale.plan import layout_hash
 
-    rows = json.loads((HERE.parent / "single32/single.json").read_text())["development"]
+    rows = json.loads((HERE / "panels" / "single16_panel.json").read_text())["development"]
     if (
         BASKET_PROFILE != "farther"
         or len(rows) != 16

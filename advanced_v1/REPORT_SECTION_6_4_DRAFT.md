@@ -1,6 +1,6 @@
 # Advanced Level (V1) — Section 6.4 English Report Draft (Architecture & Experimental Setup)
 
-This document provides concise, copy-paste-ready **English** sections aligned with **Section 6.4 (Report Format)** of the course project specification (*Course Project: Robot Learning from Evaluation Feedback*). It describes the task motivation, high-level system architecture, evaluation protocol, quantitative/qualitative results, and error analysis without exposing proprietary low-level implementation code.
+This document provides concise, copy-paste-ready **English** sections aligned with **Section 6.4 (Report Format)** of the course project specification (*Course Project: Robot Learning from Evaluation Feedback*). It documents the task motivation, high-level system architecture, data collection and training protocol, extended RDF/SHACL data verification, quantitative/qualitative results, and error analysis, paired with complete reproducible source code in [`advanced_v1/`](README.md) and the public LeRobot v3.0 dataset [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300).
 
 ---
 
@@ -66,6 +66,7 @@ All Advanced Level demonstrations were collected in Isaac Sim (`30 fps`, dual `4
 | Batch 4 — Targeted High-Stack & RECAP Recovery (`v1-p2-recap300`) | Automated expert + targeted high-stack & RECAP recovery demonstrations | 95 | 19.0% | **Stage 4 (Final): 300 eps = B2 + B3 + B4** (`819,931` total / `728,583` scored frames) |
 | **Total Unique Collected Episodes** | **100% Automated Simulated Expert + Scripted Recovery (0% Teleop)** | **500** | **100.0%** | **Final post-training pool: 300 eps (`728,583` scored frames)** |
 
+- **Public Dataset (LeRobot v3.0):** [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300) (`300` episodes, `819,931` total / `728,583` scored frames, tagged `v3.0`).
 - **Atomic Instruction Distribution in Final Dataset (`300` episodes, `728,583` scored training frames):** `Pick the bowl.` `235,347` (`32.3%`), `Place the bowl.` `36,988` (`5.1%`), `Stack the bowl.` `137,454` (`18.9%`), `Pick the cup.` `187,273` (`25.7%`), and `Place the cup.` `131,521` (`18.0%`). Intentionally perturbed setup frames (`91,348` frames) are masked out of the loss (`--scored_only`) while recovery trajectories (`133,560` frames) and high-layer stack transfers (`83,686` frames) receive `1.5×` loss weighting.
 
 ### Model Architecture & Key Training Hyperparameters

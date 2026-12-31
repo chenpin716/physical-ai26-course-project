@@ -13,7 +13,7 @@ from color16.controller import Item
 
 # Load the same pure geometry checks as tests/test_v2_layout.py without Isaac.
 _path = (
-    Path(__file__).resolve().parents[1]
+    Path(os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[3])))
     / "packages/simulator/src/simulator/tasks/tableware_sorting_multi/layout.py"
 )
 _spec = importlib.util.spec_from_file_location("_color16_reference_geometry", _path)

@@ -1547,7 +1547,8 @@ def main():
     t_policy_load_s = perf_counter() - t_pol0
     full_tables = 16 if args.suite == "single16" else 20
     n_tables = full_tables if args.max_tables <= 0 else min(full_tables, int(args.max_tables))
-    sim_script = (l.HERE / "sim91.py") if args.suite == "single16" else (SCALE / "eval143/sim143.py")
+    sim_dir = Path(__file__).resolve().parent
+    sim_script = (sim_dir / "sim91.py") if args.suite == "single16" else (sim_dir / "sim143.py")
     if args.fresh_panel:
         if args.suite != "multi20":
             raise ValueError("the fresh panel is multi20 only")

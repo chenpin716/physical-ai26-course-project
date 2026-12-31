@@ -6,9 +6,10 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("COLOR16_BASKETS", "farther")
-REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[4])))
+for _p in (str(REPO_ROOT / "advanced_v1" / "env"), str(REPO_ROOT / "advanced_v1" / "lib"), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from color16.eval_report import classify_object_failure, compute_diagnostics, render_markdown_report
 from color16.layout import L, sample

@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[3])))
 COLLECT_DIR = Path(os.environ.get("COLOR16_COLLECT_DIR", str(Path(__file__).resolve().parents[1])))
 VISION_DIR = COLLECT_DIR / "vision"
 for _p in (str(Path.home() / "tf_fork"), str(REPO_ROOT), str(COLLECT_DIR), str(VISION_DIR)):

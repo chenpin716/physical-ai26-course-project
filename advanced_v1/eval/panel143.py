@@ -1,13 +1,14 @@
 """Frozen V1 development layouts. Only the simulator and offline auditor load scenes."""
 
 import json
+import os
 from pathlib import Path
 from collections import Counter
 
 HERE = Path(__file__).resolve().parent
-PANEL = HERE / "panel.json"
-SINGLE = HERE.parent / "single32/single.json"
-TRAIN = Path("/mnt/data2tb/adv45-v1-tcp-r2/verification.json")
+PANEL = HERE / "panels" / "multi20_panel_a.json"
+SINGLE = HERE / "panels" / "single16_panel.json"
+TRAIN = Path(os.environ.get("ADV45_TRAIN_VERIFICATION", ""))
 COLORS = ("black", "gray", "orange", "white")
 # Space-separated columns of bowls, bottom to top. Last two numbers are cup counts.
 DESIGN = {

@@ -77,8 +77,9 @@ def test_recovery_flags_and_recap_phase_weighted_loss():
 
 
 def test_deviate_place_low_and_stacked_bowl_support(tmp_path, monkeypatch):
+    from pathlib import Path
     import sys
-    sys.path.insert(0, "/home/user/Documents/ChatGPT/physical ai/astra-dispatch/v1_hybrid_1217/review/scale/return8")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
     from scale.deviate import deviating, MAX_LOWER_TICKS
 
     class PlaceToy:

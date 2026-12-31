@@ -24,10 +24,10 @@ import subprocess
 import sys
 import time
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[2])))
 COLLECT_DIR = Path(os.environ.get("COLOR16_COLLECT_DIR", str(Path(__file__).resolve().parents[1] / "lib")))
 VISION_DIR = COLLECT_DIR / "vision"
-for _p in (str(Path.home() / "tf_fork"), str(REPO_ROOT), str(COLLECT_DIR), str(VISION_DIR)):
+for _p in (str(Path.home() / "tf_fork"), str(Path(__file__).resolve().parent), str(REPO_ROOT), str(COLLECT_DIR), str(VISION_DIR)):
     if _p not in sys.path and Path(_p).exists():
         sys.path.insert(0, _p)
 

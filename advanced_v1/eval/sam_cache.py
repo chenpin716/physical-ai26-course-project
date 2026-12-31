@@ -1,10 +1,10 @@
 """Record raw SAM 3.1 proposals once for saved frames, so scanner changes can be replayed on CPU."""
-import argparse, glob, json, time
+import argparse, glob, json, os, time
 from pathlib import Path
 import cv2
 import numpy as np
 
-RUNS = Path("/mnt/nvme2/work/physical-ai-v2/runs")
+RUNS = Path(os.environ.get("ADV45_RUNS_DIR", str(Path(__file__).resolve().parents[2] / "runs")))
 COLOURS = (("black", "black bowl"), ("gray", "gray bowl"), ("orange", "orange cup"), ("white", "white cup"))
 TILE = (("bowl", "bowl"), ("black", "black bowl"), ("gray", "gray bowl"))
 WINDOWS = ((0, 160, 384, 416), (256, 160, 640, 416))

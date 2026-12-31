@@ -14,7 +14,7 @@ REPO = Path(
     os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[3]))
 )
 PYTHON = REPO / ".venv/bin/python"
-WORKER = HOME / "camera/sam31-python"
+WORKER = Path(os.environ.get("SAM31_PYTHON", str(PYTHON)))
 SAM_PYTHON = HOME.parent / "sam31_1216/venv/bin/python"
 VISION = HOME.parent / "color16_collect/vision"
 THREAD = "01a28205-00dd-7c43-bbfb-e589647ba344"
