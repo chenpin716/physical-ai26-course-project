@@ -8,11 +8,11 @@ This guide documents all **Section 2.2** engineering deliverables for the Advanc
 
 | Component | Repository Path | Purpose |
 |---|---|---|
-| **Simulation Environment & Official Scorer** | [`color16/`](../../color16/), [`scripts/evaluate_color16.py`](../../scripts/evaluate_color16.py) | Isaac Lab `Diagnostic-Color16-Scene-v0` scene setup (`color16/scene.py`), 1–16 object mixed-stack layout generator (`layout.py`), dual-view target mask rendering (`adv45_dual_mask.py`), and independent official terminal scorer (`evaluate_color16.py`). |
-| **Automated Data Collection** | [`scripts/collect_color16_lerobot.py`](../../scripts/collect_color16_lerobot.py), [`scripts/color16_sim_worker.py`](../../scripts/color16_sim_worker.py), [`scripts/merge_color16_lerobot.py`](../../scripts/merge_color16_lerobot.py) | Automated motion-planned expert + scripted perturbation/recovery data collection in LeRobot v3.0 format (`30 fps`, dual `480×640` RGB + 14-DoF state + 8-DoF joint actions + `subtask.{phase,valid,level,recovery}`). |
+| **Simulation Environment & Official Scorer** | [`color16/`](../../color16/README.md), [`scripts/advanced_v1/eval/evaluate_color16.py`](../../scripts/advanced_v1/eval/evaluate_color16.py) | Isaac Lab `Diagnostic-Color16-Scene-v0` scene setup (`color16/scene.py`), 1–16 object mixed-stack layout generator (`layout.py`), dual-view target mask rendering (`adv45_dual_mask.py`), and independent official terminal scorer (`evaluate_color16.py`). |
+| **Automated Data Collection** | [`scripts/advanced_v1/datagen/`](../../scripts/advanced_v1/datagen/) | Automated motion-planned expert + scripted perturbation/recovery data collection (`collect_color16_lerobot.py`, `color16_sim_worker.py`, `merge_color16_lerobot.py`) in LeRobot v3.0 format (`30 fps`, dual `480×640` RGB + 14-DoF state + 8-DoF joint actions + `subtask.{phase,valid,level,recovery}`). |
 | **Extended Data Verification Tool (STAR-Gen RDF/SHACL)** | [`packages/data_verification/src/data_verification/axes/long_horizon_subtask/`](../../packages/data_verification/src/data_verification/axes/long_horizon_subtask/), [`my_specs/tableware_sorting_v1/long_horizon_subtask.ttl`](../../my_specs/tableware_sorting_v1/long_horizon_subtask.ttl), [`queries/subtask_coverage.rq`](../../queries/subtask_coverage.rq) | Extends the course `data_verification` framework with `cp:LongHorizonSubtaskAxis` (`LH-SUBTASK`) verifying all 5 atomic instructions, 1–4 layer bowl stacks, critical contact phases, and RECAP recovery coverage. |
-| **4-Stage Pi0.5 Training Scripts** | [`scripts/nano5/train_pi05_optimized.py`](../../scripts/nano5/train_pi05_optimized.py), [`scripts/nano5/train_pi05_p2_recap.py`](../../scripts/nano5/train_pi05_p2_recap.py), [`scripts/nano5/train_*.sbatch`](../../scripts/nano5/) | Full-parameter Pi0.5 fine-tuning (FP32 master weights, BF16 autocast, EMA `0.999`, critical-phase + high-stack + RECAP recovery weighting) across all 4 curriculum stages (`83,000` cumulative steps). |
-| **Closed-Loop Evaluation & Controller** | [`eval/advanced_v1/`](../../eval/advanced_v1/) | Pure-RGB closed-loop evaluator (`eval_adv45_joint.py`), SAM 3.1 segmentation (`scan_r3.py`), dependency graph & risk-aware DP planner (`network_r3.py`), atomic SADP handoff (`handoff_r3.py`), cross-transfer memory (`table_memory.py`), basket verifier (`helm_verifier.py`), and simulator bridges (`sim143.py`, `sim_fresh.py`, `sim91.py`). |
+| **4-Stage Pi0.5 Training Scripts** | [`scripts/advanced_v1/training/`](../../scripts/advanced_v1/training/) | Full-parameter Pi0.5 fine-tuning (`train_pi05_optimized.py`, `train_pi05_p2_recap.py`, 4 `.sbatch` scripts; FP32 master weights, BF16 autocast, EMA `0.999`, critical-phase + high-stack + RECAP recovery weighting) across `83,000` cumulative steps. |
+| **Closed-Loop Evaluation & Controller** | [`eval/advanced_v1/`](../../eval/advanced_v1/README.md) | Pure-RGB closed-loop evaluator (`eval_adv45_joint.py`), SAM 3.1 segmentation (`scan_r3.py`), dependency graph & risk-aware DP planner (`network_r3.py`), atomic SADP handoff (`handoff_r3.py`), cross-transfer memory (`table_memory.py`), basket verifier (`helm_verifier.py`), and simulator bridges (`sim143.py`, `sim_fresh.py`, `sim91.py`). |
 | **Fixed Evaluation Benchmark Panels** | [`eval/advanced_v1/panels/`](../../eval/advanced_v1/panels/) | Exact deterministic test layouts for `multi40` (`multi20_panel_a.json` T01–T20 + `multi20_panel_b.json` T21–T40) and `single16` (`single16_panel.json` S01–S16). |
 | **Verification Results & Official Scores** | [`data_verification/`](data_verification/), [`scores/`](scores/), [`figures/`](figures/), [`videos/`](videos/) | Real RDF/SHACL verification logs, SPARQL outputs, per-table official JSON scores, training loss curves, and clean unmasked rollout videos. |
 
@@ -89,15 +89,15 @@ make install-sim
 
 - [x] **Step 3 — Data Collection (Automated Expert in Isaac Sim):**
   ```bash
-  python scripts/collect_color16_lerobot.py --num-episodes 200 --out /path/to/dataset
+  python scripts/advanced_v1/datagen/collect_color16_lerobot.py --num-episodes 200 --out /path/to/dataset
   ```
 
 - [x] **Step 4 — 4-Stage Full-Parameter Pi0.5 Fine-Tuning (Nano5 `2× H100` / `2× H200`):**
   ```bash
-  sbatch scripts/nano5/train_adv45_v1_dualmask_joint200_pi05.sbatch   # Stage 1: 30,000 steps (200 eps)
-  sbatch scripts/nano5/train_adv45_v1_target_joint307_pi05.sbatch     # Stage 2: 15,000 steps (307 eps)
-  sbatch scripts/nano5/train_v1_grip_mix.sbatch                       # Stage 3: 16,000 steps (205 eps)
-  sbatch scripts/nano5/train_v1_p2_recap300.sbatch                    # Stage 4: 22,000 steps (300 eps, final loss 0.005)
+  sbatch scripts/advanced_v1/training/train_adv45_v1_dualmask_joint200_pi05.sbatch   # Stage 1: 30,000 steps (200 eps)
+  sbatch scripts/advanced_v1/training/train_adv45_v1_target_joint307_pi05.sbatch     # Stage 2: 15,000 steps (307 eps)
+  sbatch scripts/advanced_v1/training/train_v1_grip_mix.sbatch                       # Stage 3: 16,000 steps (205 eps)
+  sbatch scripts/advanced_v1/training/train_v1_p2_recap300.sbatch                    # Stage 4: 22,000 steps (300 eps, final loss 0.005)
   ```
 
 - [x] **Step 5 — Deterministic Closed-Loop Official Evaluation (`multi40` + `single16`, RTX 3090):**

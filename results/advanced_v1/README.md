@@ -2,7 +2,7 @@
 
 本目錄收錄期末專案 **Advanced Level（多物件杯碗分類與疊放）** 的官方閉迴路評估結果、逐桌評分紀錄、閉迴路 Rollout 影片與終局視覺拼圖。
 
-> **說明：** 本分支已補齊課程專案 **§2.2 與 §6.4 全部要求**，包含：完整模擬環境與評分程式（`color16/`、`scripts/evaluate_color16.py`）、資料收集與四階段訓練程式（`scripts/`、`scripts/nano5/`）、閉迴路評估與固定題庫（`eval/advanced_v1/`）、**擴充版 STAR-Gen RDF/SHACL 資料檢查工具與實跑報告**（`packages/data_verification/`、`my_specs/tableware_sorting_v1/`、`results/advanced_v1/data_verification/`）、完整安裝與重現指南（[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)）、Loss 曲線圖、官方評分與純淨無遮罩 Rollout 影片。
+> **說明：** 本分支已補齊課程專案 **§2.2 與 §6.4 全部要求**，並依功能分層整理：模擬環境（[`color16/`](../../color16/README.md)）、資料收集／四階段訓練／官方評分（[`scripts/advanced_v1/`](../../scripts/advanced_v1/README.md)）、閉迴路評估與固定題庫（[`eval/advanced_v1/`](../../eval/advanced_v1/README.md)）、**擴充版 STAR-Gen RDF/SHACL 資料檢查工具與實跑報告**（`packages/data_verification/`、`my_specs/tableware_sorting_v1/`、`results/advanced_v1/data_verification/`）、完整安裝與重現指南（[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)）、Loss 曲線圖、官方評分與純淨無遮罩 Rollout 影片。
 
 ---
 

@@ -1,5 +1,20 @@
 # Robot Learning from Evaluation Feedback
 
+> ### Advanced Level (V1) — Multi-Object Tableware Sorting & Stacking (`advanced-v1-submit`)
+> **Official 40-Table Benchmark (`multi40`):** **330 / 336 objects (98.2%)**, **36 / 40 full-table clear (90.0%)**, **0 wrong basket**, **168 / 168 cups (100%)**.
+>
+> | Quick Entry | Path | Contents |
+> |---|---|---|
+> | **Results & Summary (中文)** | [`results/advanced_v1/README.md`](results/advanced_v1/README.md) | 40-table official scores, architecture, training hyperparameters, loss curves, clean rollout videos |
+> | **§6.4 English Report Draft** | [`results/advanced_v1/REPORT_SECTION_6_4_DRAFT.md`](results/advanced_v1/REPORT_SECTION_6_4_DRAFT.md) | Copy-pasteable English report sections aligned with Course Specification §6.4 |
+> | **§2.2 Setup & Reproducibility** | [`results/advanced_v1/REPRODUCIBILITY.md`](results/advanced_v1/REPRODUCIBILITY.md) | Installation, fixed seeds/panels, train–eval split, end-to-end checklist |
+> | **Simulation Env & Core** | [`color16/`](color16/README.md) | Isaac Lab `color16` scene, layout generator, dual-view mask, safety guards (`tests/` inside) |
+> | **Datagen / Training / Scorer** | [`scripts/advanced_v1/`](scripts/advanced_v1/README.md) | `datagen/`, `training/` (4-stage Pi0.5 `83k` steps), `eval/` (`evaluate_color16.py`) |
+> | **Closed-Loop Eval & Panels** | [`eval/advanced_v1/`](eval/advanced_v1/README.md) | Pure-RGB closed-loop controller (`eval_adv45_joint.py`) & fixed 40+16 table panels |
+> | **Extended Data Verification** | [`packages/data_verification/`](packages/data_verification/src/data_verification/axes/long_horizon_subtask/), [`my_specs/tableware_sorting_v1/`](my_specs/tableware_sorting_v1/long_horizon_subtask.ttl), [`results/advanced_v1/data_verification/`](results/advanced_v1/data_verification/verify_report.txt) | New `LH-SUBTASK` STAR-Gen RDF/SHACL axis (**70/70 tests pass**, **10/10 dataset checks PASSED**) |
+
+---
+
 This repository provides a simulation-based learning framework for robot manipulation, covering three pick-and-place tasks. It includes tools for recording demonstrations in Isaac Lab using a provided state machine or keyboard teleoperation, verifying collected datasets, training imitation-learning policies with LeRobot, and evaluating trained policies using a provided rollout script.
 
 > **Platform:** Linux with an NVIDIA GPU. Simulation runs on the host in the
