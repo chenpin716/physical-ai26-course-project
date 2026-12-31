@@ -1,0 +1,28 @@
+PREFIX cp: <http://taica.course/cp/ontology#>
+
+SELECT ?req ?kind ?target ?observedEpisodes ?observedScoredFrames ?met WHERE {
+    ?req cp:requirementMet ?met .
+    OPTIONAL {
+        ?req a cp:AtomicTaskCoverageRequirement ;
+             cp:taskText ?target ;
+             cp:observedEpisodes ?observedEpisodes ;
+             cp:observedScoredFrames ?observedScoredFrames .
+        BIND("atomic_task" AS ?kind)
+    }
+    OPTIONAL {
+        ?req a cp:StackLevelCoverageRequirement ;
+             cp:stackLevel ?lvl ;
+             cp:observedEpisodes ?observedEpisodes ;
+             cp:observedScoredFrames ?observedScoredFrames .
+        BIND("stack_level" AS ?kind)
+        BIND(CONCAT("level=", STR(?lvl)) AS ?target)
+    }
+    OPTIONAL {
+        ?req a cp:RecoveryCoverageRequirement ;
+             cp:observedEpisodes ?observedEpisodes ;
+             cp:observedRecoveryFrames ?observedScoredFrames .
+        BIND("recovery" AS ?kind)
+        BIND("subtask.recovery=1" AS ?target)
+    }
+}
+ORDER BY ?kind ?target

@@ -10,6 +10,7 @@ from __future__ import annotations
 from rdflib import URIRef
 
 from .axes.image_augmentation import ImageAugmentationVerifier
+from .axes.long_horizon_subtask import LongHorizonSubtaskVerifier
 from .axes.object_property import ObjectPropertyVerifier
 from .axes.object_pose import ObjectPoseVerifier
 from .verifier import Verifier
@@ -18,6 +19,7 @@ VERIFIERS: list[Verifier] = [
     ObjectPoseVerifier(),
     ImageAugmentationVerifier(),
     ObjectPropertyVerifier(),
+    LongHorizonSubtaskVerifier(),
 ]
 
 

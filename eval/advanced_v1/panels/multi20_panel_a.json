@@ -1,0 +1,409 @@
+[
+  {
+    "id": "n02-1",
+    "seed": 1432001,
+    "counts": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "columns": [
+      [
+        "black"
+      ]
+    ],
+    "layout": "25aaef4905766df51f72476bfa08546f2a3f4c218b2e8ed0ae3428f2b56f163a"
+  },
+  {
+    "id": "n04-1",
+    "seed": 1432002,
+    "counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "columns": [
+      [
+        "black"
+      ],
+      [
+        "gray"
+      ]
+    ],
+    "layout": "637ec29c441aa83e2deb48ccb20a62ba23dacac913d299c938bb459ed8130e12"
+  },
+  {
+    "id": "n08-1",
+    "seed": 1432003,
+    "counts": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "columns": [
+      [
+        "black",
+        "black"
+      ],
+      [
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "2e7beb71acaa4920eb1616a98abf12fb3613a1aca90cea9f4535a557ecb5178c"
+  },
+  {
+    "id": "n12-1",
+    "seed": 1432004,
+    "counts": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "columns": [
+      [
+        "black",
+        "black",
+        "black"
+      ],
+      [
+        "gray",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "199ec7878d08e16056277a4fcc462ff36053df02a656049bb0c3d3fd40f9d664"
+  },
+  {
+    "id": "n16-1",
+    "seed": 1432005,
+    "counts": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "black",
+        "black",
+        "black"
+      ],
+      [
+        "gray",
+        "gray",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "a4588a7a5cd04b430090ad3f9718fe8d1deb25a8c27e75d204d4cf18b7ba693b"
+  },
+  {
+    "id": "n02-2",
+    "seed": 1432006,
+    "counts": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "columns": [
+      [
+        "gray"
+      ]
+    ],
+    "layout": "2836db07067d3c6d6b509136d73e43a3789a551c958e33b34989a6cc0159945b"
+  },
+  {
+    "id": "n04-2",
+    "seed": 1432007,
+    "counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "columns": [
+      [
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "808e4508d21b65f5df74e7694aca3dc77b961f1a74c01185c7619224811f362d"
+  },
+  {
+    "id": "n08-2",
+    "seed": 1432008,
+    "counts": [
+      3,
+      1,
+      1,
+      3
+    ],
+    "columns": [
+      [
+        "black",
+        "gray",
+        "black"
+      ],
+      [
+        "black"
+      ]
+    ],
+    "layout": "65bbb191119d8d68ef16a992cf704849a118d069b8efe3fff1cdebd46222a2f0"
+  },
+  {
+    "id": "n12-2",
+    "seed": 1432009,
+    "counts": [
+      3,
+      3,
+      2,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "gray",
+        "black",
+        "black"
+      ],
+      [
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "faf5d52930a9f2f1b7b9516adb211a5e0d9c75f8fd370d3d053915d2ac81144c"
+  },
+  {
+    "id": "n16-2",
+    "seed": 1432010,
+    "counts": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "gray",
+        "black",
+        "gray"
+      ],
+      [
+        "gray",
+        "black",
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "dd797f8731e60af3342d445ae42e4f0d8095bdac8893169fe1e0c6b7cb45293a"
+  },
+  {
+    "id": "n02-3",
+    "seed": 1432011,
+    "counts": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "columns": [
+      [
+        "black",
+        "gray"
+      ]
+    ],
+    "layout": "0622ce95f8203877caa1a142eb89ce4024f45919a45f155b74edfa5b14b258c4"
+  },
+  {
+    "id": "n04-3",
+    "seed": 1432012,
+    "counts": [
+      2,
+      0,
+      2,
+      0
+    ],
+    "columns": [
+      [
+        "black",
+        "black"
+      ]
+    ],
+    "layout": "60617e2f841a0a860f759753115227bea0c98644c9e0a73808be6b11de841314"
+  },
+  {
+    "id": "n08-3",
+    "seed": 1432013,
+    "counts": [
+      1,
+      3,
+      3,
+      1
+    ],
+    "columns": [
+      [
+        "black"
+      ],
+      [
+        "gray",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "8e64a9b3633ac558f4c09b6c1daf944840ddbd1f87b9acd354d99abff9e2ef0d"
+  },
+  {
+    "id": "n12-3",
+    "seed": 1432014,
+    "counts": [
+      3,
+      3,
+      4,
+      2
+    ],
+    "columns": [
+      [
+        "gray",
+        "gray",
+        "black",
+        "gray"
+      ],
+      [
+        "black",
+        "black"
+      ]
+    ],
+    "layout": "4cc1fffccf6c551ae69d28efa7719fb73ce5655a8c0917e164df89cff5d15de1"
+  },
+  {
+    "id": "n16-3",
+    "seed": 1432015,
+    "counts": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "columns": [
+      [
+        "black",
+        "black",
+        "gray",
+        "gray"
+      ],
+      [
+        "black",
+        "black",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "e0e70e404d6b3e4e5b7523e02c5c2433f2117e21e9ea973b10b2328b4b13dace"
+  },
+  {
+    "id": "n02-4",
+    "seed": 1432016,
+    "counts": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "columns": [],
+    "layout": "c1ab132a69811f6920d38a0804ebc7bb4a03e2705365122d295afb69a3f953c4"
+  },
+  {
+    "id": "n04-4",
+    "seed": 1432017,
+    "counts": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "columns": [
+      [
+        "gray"
+      ],
+      [
+        "gray"
+      ]
+    ],
+    "layout": "ec18ef9e43c38bfe7d7f36ef5264d35561abf21204b825827deed9db11e21cff"
+  },
+  {
+    "id": "n08-4",
+    "seed": 1432018,
+    "counts": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "columns": [
+      [
+        "gray",
+        "black",
+        "gray",
+        "black"
+      ]
+    ],
+    "layout": "7606a00565fc9ed3f02bc812d77e9026936c50f976163ddc4c033b9632b7d4fd"
+  },
+  {
+    "id": "n12-4",
+    "seed": 1432019,
+    "counts": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "columns": [
+      [
+        "black",
+        "gray",
+        "gray"
+      ],
+      [
+        "gray",
+        "black",
+        "black"
+      ]
+    ],
+    "layout": "87aeeccb2e591de99fb97017b0b0b102bb75a3eebe5b625aad0202f169d6aa8f"
+  },
+  {
+    "id": "n16-4",
+    "seed": 1432020,
+    "counts": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "columns": [
+      [
+        "gray",
+        "black",
+        "black",
+        "black"
+      ],
+      [
+        "black",
+        "gray",
+        "gray",
+        "gray"
+      ]
+    ],
+    "layout": "ccf32863c8a666a09d096f1a784635820f4d42ed0c66880053c91af45c4eb1e2"
+  }
+]

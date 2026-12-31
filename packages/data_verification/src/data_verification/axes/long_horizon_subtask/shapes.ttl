@@ -1,0 +1,49 @@
+# SHACL rules for the Long-Horizon Subtask, Stack-Level & Recovery axis (dataset side).
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+cp: a owl:Ontology ;
+    sh:declare [ sh:prefix "cp" ; sh:namespace "http://taica.course/cp/ontology#"^^xsd:anyURI ] .
+
+cp:LongHorizonSubtaskAxisShape a sh:NodeShape ;
+    sh:targetClass cp:LongHorizonSubtaskAxis ;
+    sh:property [
+        sh:path cp:hasRequirement ;
+        sh:minCount 1 ;
+        sh:message "LongHorizonSubtaskAxis must declare at least one requirement (cp:hasRequirement)" ;
+    ] .
+
+cp:AtomicTaskCoverageRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:AtomicTaskCoverageRequirement ;
+    sh:property [ sh:path cp:taskText ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:minEpisodes ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path cp:minScoredFrames ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] .
+
+cp:StackLevelCoverageRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:StackLevelCoverageRequirement ;
+    sh:property [ sh:path cp:stackLevel ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path cp:minEpisodes ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path cp:minScoredFrames ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] .
+
+cp:RecoveryCoverageRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:RecoveryCoverageRequirement ;
+    sh:property [ sh:path cp:minRecoveryEpisodes ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path cp:minRecoveryFrames ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path cp:minCriticalPhaseFrames ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] .
+
+cp:LongHorizonDatasetSchemaShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:sparql [
+        sh:message "Dataset has no subtask.* metadata required by LongHorizonSubtaskAxis" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this WHERE {
+                $this cp:hasGeneralizationAxis ?axis .
+                ?axis a cp:LongHorizonSubtaskAxis .
+                FILTER NOT EXISTS { $this cp:hasSubtaskSchema true . }
+            }
+        """ ;
+    ] .

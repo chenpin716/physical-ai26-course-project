@@ -1,0 +1,76 @@
+# Long-Horizon Subtask, Stack-Level & Recovery axis (STAR-Gen Advanced V1 extension).
+# Verifies coverage of all 5 atomic sub-task instructions, 1-4 layer bowl stacks,
+# critical contact phases (align, close, lower, release), and RECAP recovery frames
+# across the final 300-episode Advanced Level dataset (adv45-v1-p2-recap300).
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/tableware_sorting_v1#> .
+
+spec:long_horizon_subtask_axis a cp:LongHorizonSubtaskAxis ;
+    cp:hasRequirement
+        spec:req_pick_bowl ,
+        spec:req_place_bowl ,
+        spec:req_stack_bowl ,
+        spec:req_pick_cup ,
+        spec:req_place_cup ,
+        spec:req_level_0 ,
+        spec:req_level_1 ,
+        spec:req_level_2 ,
+        spec:req_level_3 ,
+        spec:req_recovery_and_contact .
+
+# ---- 1. Five Atomic Sub-Task Instructions ------------------------------------
+
+spec:req_pick_bowl a cp:AtomicTaskCoverageRequirement ;
+    cp:taskText "Pick the bowl." ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 150000 .
+
+spec:req_place_bowl a cp:AtomicTaskCoverageRequirement ;
+    cp:taskText "Place the bowl." ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 30000 .
+
+spec:req_stack_bowl a cp:AtomicTaskCoverageRequirement ;
+    cp:taskText "Stack the bowl." ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 100000 .
+
+spec:req_pick_cup a cp:AtomicTaskCoverageRequirement ;
+    cp:taskText "Pick the cup." ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 150000 .
+
+spec:req_place_cup a cp:AtomicTaskCoverageRequirement ;
+    cp:taskText "Place the cup." ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 100000 .
+
+# ---- 2. Vertical Bowl Stack Layers (1-4 Layers) ------------------------------
+
+spec:req_level_0 a cp:StackLevelCoverageRequirement ;
+    cp:stackLevel 0 ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 400000 .
+
+spec:req_level_1 a cp:StackLevelCoverageRequirement ;
+    cp:stackLevel 1 ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 40000 .
+
+spec:req_level_2 a cp:StackLevelCoverageRequirement ;
+    cp:stackLevel 2 ;
+    cp:minEpisodes 250 ;
+    cp:minScoredFrames 35000 .
+
+spec:req_level_3 a cp:StackLevelCoverageRequirement ;
+    cp:stackLevel 3 ;
+    cp:minEpisodes 200 ;
+    cp:minScoredFrames 30000 .
+
+# ---- 3. Critical Contact Phases & RECAP Recovery Coverage --------------------
+
+spec:req_recovery_and_contact a cp:RecoveryCoverageRequirement ;
+    cp:minRecoveryEpisodes 250 ;
+    cp:minRecoveryFrames 100000 ;
+    cp:minCriticalPhaseFrames 250000 .

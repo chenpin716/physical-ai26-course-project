@@ -2,7 +2,7 @@
 
 本目錄收錄期末專案 **Advanced Level（多物件杯碗分類與疊放）** 的官方閉迴路評估結果、逐桌評分紀錄、閉迴路 Rollout 影片與終局視覺拼圖。
 
-> **說明：** 本次上傳至小組倉庫的內容聚焦於 **官方評估結果、系統高階架構與視覺佐證**；核心感知、規劃、資料生成與模型訓練細節保留於本機開發環境，未隨本分支公開。
+> **說明：** 本分支已補齊課程專案 **§2.2 與 §6.4 全部要求**，包含：完整模擬環境與評分程式（`color16/`、`scripts/evaluate_color16.py`）、資料收集與四階段訓練程式（`scripts/`、`scripts/nano5/`）、閉迴路評估與固定題庫（`eval/advanced_v1/`）、**擴充版 STAR-Gen RDF/SHACL 資料檢查工具與實跑報告**（`packages/data_verification/`、`my_specs/tableware_sorting_v1/`、`results/advanced_v1/data_verification/`）、完整安裝與重現指南（[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)）、Loss 曲線圖、官方評分與純淨無遮罩 Rollout 影片。
 
 ---
 
@@ -44,7 +44,54 @@
 
 ---
 
-## 2. 官方評估成績總覽
+## 2. 資料收集與模型訓練超參數（對齊 §6.4 報告項目）
+
+### 資料集筆數與收集方式比例
+Advanced Level 全部示範資料皆在 Isaac Sim 內以 **100% 自動化運動規劃專家＋腳本擾動／恢復收集**（`30 fps`、前視與腕部雙相機 `480×640` RGB、8 維關節動作；**0% 人工遙操作**）產生。四個漸進訓練階段累計共收集 **500 筆不重複示範（episodes）**：
+
+| 資料批次／階段 | 收集方式與涵蓋內容 | 不重複筆數 | 佔總收集比例 | 各階段實際訓練資料量 |
+|---|---|---:|---:|---|
+| 第 1 批 — 基礎多物件（`dualmask-joint200`） | 自動化專家（1–16 件、混色疊碗、隨機燈光） | 200 筆 | 40.0% | Stage 1：200 筆（`413,814` 格） |
+| 第 2 批 — 擾動修正示範（`target-joint307`） | 自動化專家＋腳本偏移擾動與夾取恢復 | 107 筆 | 21.4% | Stage 2：307 筆 = B1+B2（`701,446` 格） |
+| 第 3 批 — 高密度多角度抓取（`v1-grip-mix`） | 自動化專家（6–16 件密集桌與多元碗緣夾角） | 98 筆 | 19.6% | Stage 3：205 筆 = B2+B3（`562,427` 格） |
+| 第 4 批 — 高疊碗與 RECAP 恢復（`v1-p2-recap300`） | 自動化專家＋針對性高層疊碗與恢復示範 | 95 筆 | 19.0% | **Stage 4（最終版）：300 筆 = B2+B3+B4**（總計 `819,931` 格／計分 `728,583` 格） |
+| **累計不重複總筆數** | **100% 自動化模擬專家＋恢復示範（0% 遙操作）** | **500 筆** | **100.0%** | **最終微調集：300 筆（`728,583` 計分訓練格）** |
+
+> 最終訓練集（300 筆，`728,583` 計分格）依 5 句原子指令分布：`Pick the bowl.` `235,347` 格（32.3%）、`Place the bowl.` `36,988` 格（5.1%）、`Stack the bowl.` `137,454` 格（18.9%）、`Pick the cup.` `187,273` 格（25.7%）、`Place the cup.` `131,521` 格（18.0%）。
+
+### 關鍵訓練超參數（Pi0.5 全參數微調）
+
+| 項目 | 設定值（最終版 `v1-p2-recap300` 與四階段歷程） |
+|---|---|
+| **基礎模型與微調方式** | `Pi0.5` 全參數微調（視覺編碼器與動作專家全解凍、無 LoRA），Flow-Matching `chunk_size = 50`（10 步去噪） |
+| **學習率（Learning Rate）** | **`2.5e-5` → `2.5e-6`**（Cosine 衰減，線性 Warmup：`500` 步；Stage 1 為 `1,000` 步） |
+| **批次大小（Batch Size）** | **全域 `32`**（每卡 `16` × `2` GPU DDP） |
+| **訓練步數（Training Steps）** | 最終階段 **`22,000` 步**（~0.97 epoch）；四階段累計 **`83,000` 步**（Stage 1 `30,000` + Stage 2 `15,000` + Stage 3 `16,000` + Stage 4 `22,000`） |
+| **優化器與正則化** | `AdamW`（fused），`betas=(0.9, 0.95)`、`eps=1e-8`、`weight_decay=0.01`、`grad_clip=1.0` |
+| **精度與權重平均（EMA）** | `FP32` 主權重搭配 `BF16` 混合精度計算；`EMA decay = 0.999`（1,000 步暖身），存檔為 `BF16` |
+| **損失加權** | 關鍵接觸階段（align / close / lower / release）`1.5×`、3–4 層高疊碗 `1.5×`、RECAP 恢復段 `1.5×`（刻意推偏段不計入損失） |
+| **訓練硬體與耗時** | Stage 1：`2× H100`（7h 13m）；Stages 2–4：`2× H200`（最終階段 `3h 30m`，最終 loss **`0.005`**） |
+
+### 擴充版資料檢查工具與實測結果（STAR-Gen RDF/SHACL 進階擴充）
+
+我們正式擴充課程提供的 `packages/data_verification/`，新增 **`cp:LongHorizonSubtaskAxis`（`LH-SUBTASK`）** 驗證軸（含 `ontology.ttl`、`shapes.ttl`、`coverage.py`、SPARQL 查詢 [`queries/subtask_coverage.rq`](../../queries/subtask_coverage.rq) 與單元測試 [`tests/test_long_horizon_subtask_verification.py`](../../tests/test_long_horizon_subtask_verification.py)，全部 **70/70** 項測試通過），並實際對最終訓練集 `adv45-v1-p2-recap300`（`300` 筆、`819,931` 總影格、`728,583` 計分影格）執行 [`my_specs/tableware_sorting_v1/long_horizon_subtask.ttl`](../../my_specs/tableware_sorting_v1/long_horizon_subtask.ttl) 驗證：
+
+- **驗證結論：** **PASSED（10/10 項規格全數達標，0 項 SHACL 違規，0 項錯誤）**
+  - **5 句原子指令**：每句皆涵蓋 `296–298 / 300` 桌，全部超越最低桌數與影格門檻。
+  - **1–4 層疊碗覆蓋（`subtask.level = 0..3`）**：Layer 1 (`300` 桌)、Layer 2 (`296` 桌)、Layer 3 (`287` 桌)、Layer 4 (`249` 桌) 全數達標。
+  - **關鍵接觸階段與 RECAP 恢復**：關鍵接觸階段（align/close/lower/release）`327,797` 格（45.0%）、恢復段 `133,560` 格（18.3%），皆涵蓋 `300/300` 桌。
+- 完整驗證紀錄見 [`data_verification/verify_report.txt`](data_verification/verify_report.txt)、[`verify_report.json`](data_verification/verify_report.json) 與 [`sparql_subtask_coverage.txt`](data_verification/sparql_subtask_coverage.txt)。
+- 安裝步驟、固定隨機種子與題庫切分、端對端重現步驟清單見 **[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)**。
+
+![Extended Data Verification Coverage](figures/data_verification_coverage.png)
+
+### 訓練 Loss 曲線圖
+
+![Training Loss Curves](figures/training_loss_curves.png)
+
+---
+
+## 3. 官方評估成績總覽
 
 | 評測組別 | 桌數 | 官方放對件數（物件成功率） | 官方整桌全清率 | 放錯籃數 |
 |---|---:|---:|---:|---:|
@@ -72,13 +119,14 @@
 
 ---
 
-## 3. 視覺成果（Rollout 影片與終局畫面拼圖）
+## 4. 視覺成果（Rollout 影片與終局畫面拼圖）
 
-### 閉迴路 Rollout 影片（前視角＋腕部視角）
+### 閉迴路 Rollout 影片（純淨無遮罩前視角＋腕部視角）
 
-- 4 件桌全清示範（`Table 02`, 4/4）：[`videos/rollout_4obj_full_clear.mp4`](videos/rollout_4obj_full_clear.mp4)
-- 8 件桌全清示範（`Table 03`, 8/8）：[`videos/rollout_8obj_full_clear.mp4`](videos/rollout_8obj_full_clear.mp4)
-- 12 件桌全清示範（`Table 04`, 12/12）：[`videos/rollout_12obj_full_clear.mp4`](videos/rollout_12obj_full_clear.mp4)
+- 4 件桌全清示範（4/4）：[`videos/rollout_4obj_full_clear.mp4`](videos/rollout_4obj_full_clear.mp4)
+- 8 件桌全清示範（8/8）：[`videos/rollout_8obj_full_clear.mp4`](videos/rollout_8obj_full_clear.mp4)
+- 12 件桌全清示範（12/12）：[`videos/rollout_12obj_full_clear.mp4`](videos/rollout_12obj_full_clear.mp4)
+- 16 件桌全清示範（16/16）：[`videos/rollout_16obj_full_clear.mp4`](videos/rollout_16obj_full_clear.mp4)
 
 ### 代表性高密度全清桌（初始桌面 vs. 終局對照：4 桌 16 件全清）
 
@@ -104,7 +152,7 @@
 
 ---
 
-## 4. 剩餘失分型態與後續改進方向（摘要）
+## 5. 剩餘失分型態與後續改進方向（摘要）
 
 40 桌共 336 件物件中僅失分 **6 件（1.8%）**，且 **放錯籃為 0、所有 168 隻杯子 100% 合格、2/4/8 件桌 24/24 全數全清**；剩餘失分高度集中於兩類細微物理邊界：
 
@@ -115,18 +163,20 @@
 
 ---
 
-## 5. 檔案結構
+## 6. 檔案結構
 
 ```text
 results/advanced_v1/
 ├── README.md                          # 本成果報告（繁體中文）
-├── REPORT_SECTION_6_4_DRAFT.md        # 英文報告初稿（對齊 §6.4 架構與實驗設定）
+├── REPORT_SECTION_6_4_DRAFT.md        # 英文報告初稿（對齊 §6.4 架構、資料、超參數與實驗設定）
 ├── videos/
-│   ├── rollout_4obj_full_clear.mp4    # 4 件桌閉迴路全清示範影片
-│   ├── rollout_8obj_full_clear.mp4    # 8 件桌閉迴路全清示範影片
-│   └── rollout_12obj_full_clear.mp4   # 12 件桌閉迴路全清示範影片
+│   ├── rollout_4obj_full_clear.mp4    # 4 件桌閉迴路全清示範影片（純淨無遮罩）
+│   ├── rollout_8obj_full_clear.mp4    # 8 件桌閉迴路全清示範影片（純淨無遮罩）
+│   ├── rollout_12obj_full_clear.mp4   # 12 件桌閉迴路全清示範影片（純淨無遮罩）
+│   └── rollout_16obj_full_clear.mp4   # 16 件桌閉迴路全清示範影片（純淨無遮罩）
 ├── figures/
 │   ├── system_architecture.png        # 高階閉迴路系統架構圖（五階段雙迴圈）
+│   ├── training_loss_curves.png       # 四階段訓練 Loss 與最終階段 Cosine LR 曲線圖
 │   ├── before_after_full_clear.png    # 4 桌 16 件全清（初始 vs. 終局對照）
 │   ├── failure_cases_comparison.png   # 全部 4 桌未全清案例（初始 vs. 終局對照）
 │   ├── highlights_full_clear.png      # 4 桌 16 件全清終局展示圖
@@ -141,7 +191,7 @@ results/advanced_v1/
 
 ---
 
-## 6. 參考文獻（References）
+## 7. 參考文獻（References）
 
 1. Physical Intelligence, *"$\pi_{0.5}$: a Vision-Language-Action Model with Open-World Generalization,"* arXiv:2504.16054, 2025. https://arxiv.org/abs/2504.16054
 2. K. Black et al. (Physical Intelligence), *"$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control,"* arXiv:2410.24164, 2024. https://arxiv.org/abs/2410.24164

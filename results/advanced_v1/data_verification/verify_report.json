@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "store": "/tmp/v1_dv_store/adv45-v1-p2-recap300",
+      "spec": "long_horizon_subtask",
+      "spec_path": "/mnt/nvme2/work/adv-v1-submit/my_specs/tableware_sorting_v1/long_horizon_subtask.ttl",
+      "num_episodes": 300,
+      "errors": [],
+      "violations": [],
+      "warnings": [],
+      "axes": [
+        {
+          "axis": "long_horizon_subtask",
+          "findings": [],
+          "atomic_rows": [
+            [
+              "Pick the bowl.",
+              "298",
+              ">= 250",
+              "235,347",
+              "32%",
+              ">= 150,000",
+              "met"
+            ],
+            [
+              "Pick the cup.",
+              "298",
+              ">= 250",
+              "187,273",
+              "26%",
+              ">= 150,000",
+              "met"
+            ],
+            [
+              "Place the bowl.",
+              "298",
+              ">= 250",
+              "36,988",
+              "5%",
+              ">= 30,000",
+              "met"
+            ],
+            [
+              "Place the cup.",
+              "298",
+              ">= 250",
+              "131,521",
+              "18%",
+              ">= 100,000",
+              "met"
+            ],
+            [
+              "Stack the bowl.",
+              "296",
+              ">= 250",
+              "137,454",
+              "19%",
+              ">= 100,000",
+              "met"
+            ]
+          ],
+          "level_rows": [
+            [
+              "Layer 1 (level=0)",
+              "300",
+              ">= 250",
+              "591,129",
+              "81%",
+              ">= 400,000",
+              "met"
+            ],
+            [
+              "Layer 2 (level=1)",
+              "296",
+              ">= 250",
+              "53,768",
+              "7%",
+              ">= 40,000",
+              "met"
+            ],
+            [
+              "Layer 3 (level=2)",
+              "287",
+              ">= 250",
+              "47,152",
+              "6%",
+              ">= 35,000",
+              "met"
+            ],
+            [
+              "Layer 4 (level=3)",
+              "249",
+              ">= 200",
+              "36,534",
+              "5%",
+              ">= 30,000",
+              "met"
+            ]
+          ],
+          "recovery_rows": [
+            [
+              "RECAP Recovery Frames (subtask.recovery=1)",
+              "300",
+              "133,560",
+              "18%",
+              ">= 250 eps, >= 100,000 frames",
+              "met"
+            ],
+            [
+              "Critical Contact Phases (1,2,5,6)",
+              "300",
+              "327,797",
+              "45%",
+              ">= 250,000 frames",
+              "met"
+            ]
+          ],
+          "total_episodes": 300,
+          "total_scored_frames": 728583
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "comparisons": [],
+  "combined": []
+}

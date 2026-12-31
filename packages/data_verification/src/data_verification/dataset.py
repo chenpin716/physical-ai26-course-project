@@ -53,7 +53,7 @@ class DatasetPlacements:
     frame_counts: dict[int, int] = field(default_factory=dict)
 
 
-def read_initial_placements(dataset_root: str | Path) -> DatasetPlacements:
+def read_initial_placements(dataset_root: str | Path, *, require_positions: bool = True) -> DatasetPlacements:
     root = Path(dataset_root)
     info_path = root / "meta" / "info.json"
     if not info_path.is_file():
@@ -61,7 +61,7 @@ def read_initial_placements(dataset_root: str | Path) -> DatasetPlacements:
     features = json.loads(info_path.read_text()).get("features", {})
 
     position_keys = sorted(k for k in features if k.startswith(OBJECT_POSITION_KEY_PREFIX))
-    if not position_keys:
+    if not position_keys and require_positions:
         raise DatasetError(
             f"meta/info.json declares no '{OBJECT_POSITION_KEY_PREFIX}<name>' features; "
             "record with simulator.utils.lerobot_recorder.LeRobotRecorderManager, not leisaac's recorder"

@@ -1,0 +1,13 @@
+req                            kind         target              observedEpisodes  observedScoredFrames  met
+-----------------------------  -----------  ------------------  ----------------  --------------------  ----
+spec:req_pick_bowl             atomic_task  Pick the bowl.      298               235347                true
+spec:req_pick_cup              atomic_task  Pick the cup.       298               187273                true
+spec:req_place_bowl            atomic_task  Place the bowl.     298               36988                 true
+spec:req_place_cup             atomic_task  Place the cup.      298               131521                true
+spec:req_stack_bowl            atomic_task  Stack the bowl.     296               137454                true
+spec:req_recovery_and_contact  recovery     subtask.recovery=1  300               133560                true
+spec:req_level_0               stack_level  level=0             300               591129                true
+spec:req_level_1               stack_level  level=1             296               53768                 true
+spec:req_level_2               stack_level  level=2             287               47152                 true
+spec:req_level_3               stack_level  level=3             249               36534                 true
+(10 rows)

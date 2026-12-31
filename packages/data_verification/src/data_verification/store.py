@@ -120,8 +120,18 @@ def ontology() -> Graph:
 def ingest_dataset(dataset_root: str | Path, stores: str | Path = STORES, name: str | None = None, task: str | None = None) -> tuple[Store, DatasetPlacements]:
     """Write stores/<name>/dataset.ttl from a local LeRobot v3 dataset (meta/ and data/ only; no videos)."""
     root = Path(dataset_root)
+    info_path = root / "meta" / "info.json"
+    has_subtask_schema = False
+    if info_path.is_file():
+        try:
+            feats = json.loads(info_path.read_text()).get("features", {})
+            has_subtask_schema = any(k.startswith("subtask.") for k in feats) and not any(
+                k.startswith("object_position.") for k in feats
+            )
+        except Exception:
+            has_subtask_schema = False
     try:
-        data = read_initial_placements(root)
+        data = read_initial_placements(root, require_positions=not has_subtask_schema)
     except DatasetError as exc:
         raise StoreError(str(exc)) from None
     errors = []

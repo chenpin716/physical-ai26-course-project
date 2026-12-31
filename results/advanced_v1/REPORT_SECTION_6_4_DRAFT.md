@@ -53,14 +53,65 @@ Conditioning a VLA on a single monolithic instruction (e.g., *"sort all 16 bowls
 
 ---
 
-## 3. Policy Training Overview
+## 3. Data Collection & Policy Training Overview
 
-- **Backbone Policy:** Pretrained Pi0.5 Vision-Language-Action (VLA) model adapted via **full-parameter fine-tuning** (updating both vision encoder and action expert) with flow-matching action chunking (50-step action chunk).
+### Demonstration Data Collection (Episode Counts & Proportions)
+All Advanced Level demonstrations were collected in Isaac Sim (`30 fps`, dual `480×640` front + wrist RGB and 8-DoF joint actions) using **100% automated motion-planned expert and scripted perturbation/recovery rollouts** (**0% human teleoperation**), ensuring exact geometric precision across 1–16 cluttered objects and 1–4 layer mixed-color bowl stacks. Across the 4-stage progressive curriculum, we collected **500 unique episodes** in total:
+
+| Collection Batch / Stage | Collection Method | Unique Episodes | Share of Total | Dataset Used in Stage (Total / Scored Frames) |
+|---|---|---:|---:|---|
+| Batch 1 — Base Multi-Object (`adv45-v1-dualmask-joint200`) | Automated motion-planned expert (1–16 objects, mixed stacks, randomized lighting) | 200 | 40.0% | Stage 1: 200 eps (`413,814` frames) |
+| Batch 2 — Corrective & Perturbed (`adv45-v1-target-joint307`) | Automated expert + scripted start/approach perturbations & recovery | 107 | 21.4% | Stage 2: 307 eps = B1 + B2 (`701,446` frames) |
+| Batch 3 — Dense Clutter & Diverse Grasps (`v1-grip-mix`) | Automated expert covering dense 6–16 object tables & diverse rim grasp angles | 98 | 19.6% | Stage 3: 205 eps = B2 + B3 (`562,427` frames) |
+| Batch 4 — Targeted High-Stack & RECAP Recovery (`v1-p2-recap300`) | Automated expert + targeted high-stack & RECAP recovery demonstrations | 95 | 19.0% | **Stage 4 (Final): 300 eps = B2 + B3 + B4** (`819,931` total / `728,583` scored frames) |
+| **Total Unique Collected Episodes** | **100% Automated Simulated Expert + Scripted Recovery (0% Teleop)** | **500** | **100.0%** | **Final post-training pool: 300 eps (`728,583` scored frames)** |
+
+- **Atomic Instruction Distribution in Final Dataset (`300` episodes, `728,583` scored training frames):** `Pick the bowl.` `235,347` (`32.3%`), `Place the bowl.` `36,988` (`5.1%`), `Stack the bowl.` `137,454` (`18.9%`), `Pick the cup.` `187,273` (`25.7%`), and `Place the cup.` `131,521` (`18.0%`). Intentionally perturbed setup frames (`91,348` frames) are masked out of the loss (`--scored_only`) while recovery trajectories (`133,560` frames) and high-layer stack transfers (`83,686` frames) receive `1.5×` loss weighting.
+
+### Model Architecture & Key Training Hyperparameters
+- **Backbone Policy:** Pretrained Pi0.5 Vision-Language-Action (VLA) model adapted via **full-parameter fine-tuning** (updating both vision encoder and action expert; no LoRA / no frozen vision backbone) with flow-matching action chunking (`chunk_size = 50`, `10` denoising steps).
 - **Observation & Action Contract:**
-  - **Visual Inputs:** Elevated front RGB (`480×640×3`) and wrist RGB (`480×640×3`) with target-conditioned visual cues.
-  - **Proprioceptive & Goal Inputs:** 9-DoF measured Franka joint & finger positions plus compact pure-RGB target-relative goal features.
-  - **Action Output:** 8-DoF absolute joint-position targets (7 arm joints in radians + binary gripper command).
-- **Training Strategy:** Multi-stage full-parameter fine-tuning combining base multi-object demonstrations with targeted corrective recovery demonstrations (covering stacked-bowl and cup placement deviations), using exponential moving average (EMA) weights, critical-phase, high-stack, and RECAP-inspired recovery-window loss weighting, and full-precision master weights with `bfloat16` mixed precision for numerical stability.
+  - **Visual Inputs:** Elevated front RGB (`480×640×3`) and wrist RGB (`480×640×3`) with target-conditioned visual cues (resized internally to `224×224`, image augmentation disabled).
+  - **Proprioceptive & Goal Inputs (14-DoF):** 7 arm joint angles + 2 gripper finger positions + 5 pure-RGB target-relative goal features (`dx, dy, dz, turn, valid`).
+  - **Action Output (8-DoF):** 7 absolute arm joint targets (radians) + binary gripper command (`-1` close, `+1` open).
+
+| Hyperparameter | Value (Final Stage `v1-p2-recap300` & Curriculum) | Rationale |
+|---|---|---|
+| **Learning Rate (Peak → Min)** | **`2.5e-5` → `2.5e-6`** (Cosine decay with linear warmup) | Matches Pi0.5 full-parameter fine-tuning stability; avoids catastrophic forgetting while allowing precise low-LR convergence. |
+| **Warmup Steps** | `500` steps (Stages 2–4; `1,000` in Stage 1) | Stabilizes early gradient norms when resuming with new recovery/clutter mixtures. |
+| **Batch Size** | **`32` global** (`16` per GPU × `2` GPUs, DDP) | Balances flow-matching gradient variance and H200/H100 throughput without OOM. |
+| **Training Steps** | **`22,000` steps** in Final Stage (`~0.97` epoch over `728,583` scored frames); **`83,000` cumulative steps** across 4 stages (`30k + 15k + 16k + 22k`) | Single-epoch annealing over scored frames prevents overfitting to simulator layouts while allowing full LR cosine decay (`2.5e-5 → 2.5e-6`). |
+| **Optimizer & Regularization** | `AdamW` (fused), `betas = (0.9, 0.95)`, `eps = 1e-8`, `weight_decay = 0.01`, `grad_clip = 1.0` | Standard stable flow-matching VLA optimization; gradient clipping prevents spike updates on contact transitions. |
+| **Precision & EMA** | `FP32` master weights + `BF16` mixed-precision autocast; `EMA decay = 0.999` (`1,000`-step warmup), saved in `BF16` | Training in `FP32` master weights prevents small backbone updates from being rounded away in `BF16`; EMA smooths policy rollouts. |
+| **Loss Weighting** | `1.5×` on critical contact phases (`align`, `close`, `lower`, `release`), `1.5×` on high stacks (layers 3–4), `1.5×` on RECAP recovery windows (`1.0×` elsewhere, batch-mean normalized) | Focuses gradient budget on precision grasp alignment, bowl-rim stacking, and error recovery rather than easy free-space transit. |
+| **Compute Hardware & Wall Time** | `2× NVIDIA H100` (Stage 1, `7h 13m`) / `2× NVIDIA H200` (Stages 2–4; Final Stage `3h 30m`) | High-bandwidth `2× H200` (141 GB/GPU) enables full-parameter FP32 training without gradient checkpointing (`~0.52s/step`). |
+
+### Extended Data Verification Tool & Real Inspection Results (Section 2.2)
+The baseline course verification framework (`packages/data_verification`) verifies Entry Level axes (`object_pose`, `image_augmentation`, `object_property`), which assume single-instruction episodes with `object_position.<name>` columns. To verify our multi-subtask, multi-layer Advanced Level dataset, we **extended `packages/data_verification/`** with a new registered STAR-Gen axis **`cp:LongHorizonSubtaskAxis` (`LH-SUBTASK`)** ([`packages/data_verification/src/data_verification/axes/long_horizon_subtask/`](../../packages/data_verification/src/data_verification/axes/long_horizon_subtask/)), complete with OWL ontology (`ontology.ttl`), SHACL validation shapes (`shapes.ttl`), Python coverage verifier (`coverage.py`), SPARQL query ([`queries/subtask_coverage.rq`](../../queries/subtask_coverage.rq)), and unit tests ([`tests/test_long_horizon_subtask_verification.py`](../../tests/test_long_horizon_subtask_verification.py); all **70/70** unit tests pass).
+
+Running the extended tool directly on our final 300-episode training dataset (`adv45-v1-p2-recap300`, `819,931` total frames / `728,583` scored frames) against [`my_specs/tableware_sorting_v1/long_horizon_subtask.ttl`](../../my_specs/tableware_sorting_v1/long_horizon_subtask.ttl) yields **PASSED (10/10 requirements met, 0 SHACL violations, 0 errors)**:
+
+| Verification Dimension | Target / Factor | Observed Episodes | Observed Scored Frames (Share) | Spec Requirement | Status |
+|---|---|---:|---:|---|---|
+| Atomic Sub-Task | `Pick the bowl.` | 298 / 300 | 235,347 (32.3%) | `>= 250` eps, `>= 150,000` frames | **met** |
+| Atomic Sub-Task | `Pick the cup.` | 298 / 300 | 187,273 (25.7%) | `>= 250` eps, `>= 150,000` frames | **met** |
+| Atomic Sub-Task | `Stack the bowl.` | 296 / 300 | 137,454 (18.9%) | `>= 250` eps, `>= 100,000` frames | **met** |
+| Atomic Sub-Task | `Place the cup.` | 298 / 300 | 131,521 (18.1%) | `>= 250` eps, `>= 100,000` frames | **met** |
+| Atomic Sub-Task | `Place the bowl.` | 298 / 300 | 36,988 (5.1%) | `>= 250` eps, `>= 30,000` frames | **met** |
+| Bowl Stack Layer | Layer 1 (`level=0`) | 300 / 300 | 591,129 (81.1%) | `>= 250` eps, `>= 400,000` frames | **met** |
+| Bowl Stack Layer | Layer 2 (`level=1`) | 296 / 300 | 53,768 (7.4%) | `>= 250` eps, `>= 40,000` frames | **met** |
+| Bowl Stack Layer | Layer 3 (`level=2`) | 287 / 300 | 47,152 (6.5%) | `>= 250` eps, `>= 35,000` frames | **met** |
+| Bowl Stack Layer | Layer 4 (`level=3`) | 249 / 300 | 36,534 (5.0%) | `>= 200` eps, `>= 30,000` frames | **met** |
+| Contact & Recovery | RECAP Recovery (`recovery=1`) & Critical Phases (`1,2,5,6`) | 300 / 300 | `133,560` (18.3%) / `327,797` (45.0%) | `>= 250` eps, `>= 100k` / `>= 250k` frames | **met** |
+
+![Extended Data Verification Coverage](figures/data_verification_coverage.png)
+
+Full machine-readable verification logs and SPARQL outputs are archived in [`data_verification/`](data_verification/), and complete installation instructions, fixed seeds/panels, train–eval data split, and step-by-step reproducibility checklist are provided in [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+
+### Training Loss Curves
+Figure below plots the exact logged flow-matching training loss across all **4 curriculum stages (`83,000` cumulative steps)** and zooms into the **final `22,000`-step RECAP post-training stage (`v1-p2-recap300`)** alongside its cosine learning rate schedule. Initial loss drops rapidly from `0.183` to `0.009` in Stage 1; subsequent stages exhibit a brief warmup bump as harder corrective/recovery mixtures are introduced before annealing smoothly to **`0.005`** (gradient norm `~0.103`) at step `22,000`.
+
+![Training Loss Curves](figures/training_loss_curves.png)
 
 ---
 
@@ -99,7 +150,8 @@ Conditioning a VLA on a single monolithic instruction (e.g., *"sort all 16 bowls
 - **Before-and-after full-clear comparisons:** [`figures/before_after_full_clear.png`](figures/before_after_full_clear.png) (initial cluttered tabletop vs. cleared baskets on four 16-object full-clear tables: `T10`, `T15`, `T25`, `T40`) and [`figures/highlights_full_clear.png`](figures/highlights_full_clear.png).
 - **All 4 remaining non-full cases (initial vs. final):** [`figures/failure_cases_comparison.png`](figures/failure_cases_comparison.png) (honestly showing all 4 non-full tables out of 40: `T04` 11/12, `T05` 15/16, `T20` 15/16 single top-bowl tilt in the green basket, and `T34` 9/12 3-bowl stack tipped during tabletop pick).
 - **Full 40-table initial & final grids:** [`figures/multi40_initial_frames.png`](figures/multi40_initial_frames.png) ↔ [`figures/multi40_final_frames.png`](figures/multi40_final_frames.png), plus [`figures/single16_final_frames.png`](figures/single16_final_frames.png).
-- **Closed-loop rollout videos:** [`videos/`](videos/) (dual-view front + wrist closed-loop executions on 4-, 8-, and 12-object full-clear tables).
+- **Training loss curves:** [`figures/training_loss_curves.png`](figures/training_loss_curves.png) (full 4-stage curriculum loss across `83,000` steps + zoomed final `22,000`-step stage with cosine LR schedule).
+- **Closed-loop rollout videos:** [`videos/`](videos/) (clean unmasked dual-view front + wrist closed-loop executions on 4-, 8-, 12-, and 16-object full-clear tables).
 
 ---
 

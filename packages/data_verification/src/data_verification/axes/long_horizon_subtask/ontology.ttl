@@ -1,0 +1,72 @@
+# OWL vocabulary of the Long-Horizon Subtask & Clutter axis (Advanced Level V1 extension).
+#
+# Extends ontology/core.ttl for multi-object long-horizon manipulation datasets
+# (e.g., 1-16 tableware sorting with 1-4 layer mixed-color bowl stacks, 5 fixed
+# atomic sub-task instructions, critical contact phases, and RECAP recovery frames).
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/long_horizon_subtask> a owl:Ontology ;
+    dcterms:title "Long-Horizon Subtask, Stack-Level & Recovery axis (Advanced V1)"@en ;
+    owl:imports <http://taica.course/cp/ontology> ;
+    owl:versionIRI <http://taica.course/cp/ontology/long_horizon_subtask/1.0.0> .
+
+# ---- Axis & Requirements ------------------------------------------------------
+
+cp:LongHorizonSubtaskAxis a owl:Class ;
+    rdfs:subClassOf cp:GeneralizationAxis ;
+    rdfs:label "Long-Horizon Subtask & Stack Coverage"@en ;
+    cp:starGenAxis "LH-SUBTASK" ;
+    rdfs:comment "Verifies atomic sub-task instruction coverage, vertical stack-layer coverage, and critical-contact/recovery frame coverage for long-horizon multi-object manipulation datasets."@en .
+
+cp:AtomicTaskCoverageRequirement a owl:Class ;
+    rdfs:subClassOf cp:AxisRequirement ;
+    rdfs:label "Atomic Task Coverage Requirement"@en ;
+    cp:starGenFactor "atomic sub-task vocabulary coverage" .
+
+cp:StackLevelCoverageRequirement a owl:Class ;
+    rdfs:subClassOf cp:AxisRequirement ;
+    rdfs:label "Stack Level Coverage Requirement"@en ;
+    cp:starGenFactor "vertical stack layer coverage" .
+
+cp:RecoveryCoverageRequirement a owl:Class ;
+    rdfs:subClassOf cp:AxisRequirement ;
+    rdfs:label "Recovery & Critical-Phase Coverage Requirement"@en ;
+    cp:starGenFactor "contact-phase and recovery coverage" .
+
+# ---- Recorded Dataset Facts ---------------------------------------------------
+
+cp:SubtaskRecord a owl:Class ;
+    rdfs:label "Episode Subtask Record"@en .
+
+cp:StackLevelRecord a owl:Class ;
+    rdfs:label "Episode Stack Level Record"@en .
+
+# ---- Properties ---------------------------------------------------------------
+
+cp:hasSubtaskRecord a owl:ObjectProperty ; rdfs:label "has subtask record"@en .
+cp:hasStackLevelRecord a owl:ObjectProperty ; rdfs:label "has stack level record"@en .
+
+cp:hasSubtaskSchema a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+cp:taskText a owl:DatatypeProperty ; rdfs:range xsd:string .
+cp:stackLevel a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:minEpisodes a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger .
+cp:minScoredFrames a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger .
+cp:minRecoveryEpisodes a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger .
+cp:minRecoveryFrames a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger .
+cp:minCriticalPhaseFrames a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger .
+
+cp:scoredFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:recoveryFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:criticalPhaseFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+
+# Derived verification outputs (queryable via SPARQL)
+cp:observedEpisodes a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:observedScoredFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:observedRecoveryFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:observedCriticalPhaseFrames a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+cp:requirementMet a owl:DatatypeProperty ; rdfs:range xsd:boolean .

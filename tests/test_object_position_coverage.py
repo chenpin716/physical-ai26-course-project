@@ -271,7 +271,8 @@ def test_spec_without_registered_axis_is_rejected(tmp_path: Path) -> None:
     assert any("typed cp:GeneralizationAxis" in e for e in errors)
     errors = spec_load_errors(tmp_path / "b", SPEC.replace("spec:axis a cp:ObjectPoseAxis", "spec:axis a <http://example/LightAxis>"))
     assert errors == [
-        "Spec declares no generalization axis with a registered verifier (cp:ObjectPoseAxis, cp:ImageAugmentationAxis, cp:ObjectPropertyAxis)"
+        "Spec declares no generalization axis with a registered verifier "
+        "(cp:ObjectPoseAxis, cp:ImageAugmentationAxis, cp:ObjectPropertyAxis, cp:LongHorizonSubtaskAxis)"
     ]
 
 

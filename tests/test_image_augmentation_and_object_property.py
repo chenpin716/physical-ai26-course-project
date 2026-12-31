@@ -318,8 +318,9 @@ def test_every_task_ships_a_spec_per_axis() -> None:
     from data_verification import registry
 
     root = Path(__file__).resolve().parents[1] / "specs"
+    entry_axes = ["image_augmentation", "object_pose", "object_property"]
     for task in ("cup_stacking", "cutlery_arrangement", "toy_blocks_collection"):
-        assert sorted(p.stem for p in (root / task).glob("*.ttl")) == sorted(v.name for v in registry.VERIFIERS)
+        assert sorted(p.stem for p in (root / task).glob("*.ttl")) == entry_axes
 
 
 # ---- Reference forms (simulator/utils/scene_factors.py, loaded without the simulator) ----------
