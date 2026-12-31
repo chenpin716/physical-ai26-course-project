@@ -33,7 +33,7 @@ import cv2
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-COLLECT_DIR = Path("/home/user/Documents/ChatGPT/physical ai/astra-dispatch/color16_collect")
+COLLECT_DIR = Path(os.environ.get("COLOR16_COLLECT_DIR", str(Path(__file__).resolve().parents[1] / "lib")))
 VISION_DIR = COLLECT_DIR / "vision"
 for p in (str(REPO_ROOT), str(COLLECT_DIR), str(VISION_DIR)):
     if p not in sys.path:

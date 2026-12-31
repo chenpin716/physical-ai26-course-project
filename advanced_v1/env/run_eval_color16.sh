@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COLLECT_DIR="/home/user/Documents/ChatGPT/physical ai/astra-dispatch/color16_collect"
+COLLECT_DIR="${COLOR16_COLLECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib}"
 VISION_DIR="${COLLECT_DIR}/vision"
 
 source "${REPO_ROOT}/scripts/sim_env.sh"

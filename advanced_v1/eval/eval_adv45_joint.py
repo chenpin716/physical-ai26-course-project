@@ -32,7 +32,7 @@ import numpy as np
 from hybrid.motion import ik
 import torch
 
-REPO_ROOT = Path("/home/user/Documents/Physical AI/physicalai26-hw/physical-ai26-course-project")
+REPO_ROOT = Path(os.environ.get("PHYSICALAI_REPO_ROOT", str(Path(__file__).resolve().parents[2])))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 

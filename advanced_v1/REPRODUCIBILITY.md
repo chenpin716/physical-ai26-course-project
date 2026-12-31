@@ -8,11 +8,11 @@ This guide documents all **Section 2.2** engineering deliverables for the Advanc
 
 | Component | Repository Path | Purpose |
 |---|---|---|
-| **Simulation Environment & Official Scorer** | [`advanced_v1/env/`](env/color16/README.md), [`advanced_v1/env/evaluate_color16.py`](env/evaluate_color16.py) | Isaac Lab `Diagnostic-Color16-Scene-v0` scene setup (`color16/scene.py`), 1–16 object mixed-stack layout generator (`layout.py`), dual-view target mask rendering (`adv45_dual_mask.py`), and independent official terminal scorer (`evaluate_color16.py`). |
+| **Simulation Environment & Official Scorer** | [`advanced_v1/env/`](env/color16/README.md), [`advanced_v1/env/evaluate_color16.py`](env/evaluate_color16.py), [`packages/simulator/src/simulator/tasks/tableware_sorting_multi/`](../packages/simulator/src/simulator/tasks/tableware_sorting_multi/) | Isaac Lab `tableware_sorting` / `tableware_sorting_multi` tasks, `Diagnostic-Color16-Scene-v0` scene setup (`color16/scene.py`), 1–16 object mixed-stack layout generator, dual-view target mask rendering (`adv45_dual_mask.py`), and independent official terminal scorer (`evaluate_color16.py`). |
 | **Automated Data Collection** | [`advanced_v1/datagen/`](datagen/) | Automated motion-planned expert + scripted perturbation/recovery data collection (`collect_color16_lerobot.py`, `color16_sim_worker.py`, `merge_color16_lerobot.py`) in LeRobot v3.0 format (`30 fps`, dual `480×640` RGB + 14-DoF state + 8-DoF joint actions + `subtask.{phase,valid,level,recovery}`). |
 | **Extended Data Verification Tool (STAR-Gen RDF/SHACL)** | [`packages/data_verification/src/data_verification/axes/long_horizon_subtask/`](../packages/data_verification/src/data_verification/axes/long_horizon_subtask/), [`advanced_v1/data_verification/long_horizon_subtask.ttl`](data_verification/long_horizon_subtask.ttl), [`queries/subtask_coverage.rq`](../queries/subtask_coverage.rq) | Extends the course `data_verification` framework with `cp:LongHorizonSubtaskAxis` (`LH-SUBTASK`) verifying all 5 atomic instructions, 1–4 layer bowl stacks, critical contact phases, and RECAP recovery coverage. |
-| **4-Stage Pi0.5 Training Scripts** | [`advanced_v1/training/`](training/) | Full-parameter Pi0.5 fine-tuning (`train_pi05_optimized.py`, `train_pi05_p2_recap.py`, 4 `.sbatch` scripts; FP32 master weights, BF16 autocast, EMA `0.999`, critical-phase + high-stack + RECAP recovery weighting) across `83,000` cumulative steps. |
-| **Closed-Loop Evaluation & Controller** | [`advanced_v1/eval/`](eval/README.md) | Pure-RGB closed-loop evaluator (`eval_adv45_joint.py`), SAM 3.1 segmentation (`scan_r3.py`), dependency graph & risk-aware DP planner (`network_r3.py`), atomic SADP handoff (`handoff_r3.py`), cross-transfer memory (`table_memory.py`), basket verifier (`helm_verifier.py`), and simulator bridges (`sim143.py`, `sim_fresh.py`, `sim91.py`). |
+| **4-Stage Pi0.5 Training Scripts** | [`advanced_v1/training/`](training/) | Full-parameter Pi0.5 fine-tuning across all 4 stages (`train_pi05_optimized.py`, `train_pi05_target.py`, `train_pi05_grip.py`, `train_pi05_p2_recap.py`, and 4 `.sbatch` scripts; FP32 master weights, BF16 autocast, EMA `0.999`, `83,000` cumulative steps). |
+| **Closed-Loop Evaluation & Controller** | [`advanced_v1/eval/`](eval/README.md), [`advanced_v1/lib/`](lib/), [`advanced_v1/env_setup.sh`](env_setup.sh) | Pure-RGB closed-loop evaluator (`eval_adv45_joint.py`), SAM 3.1 segmentation (`scan_r3.py`), dependency graph & risk-aware DP planner (`network_r3.py`), atomic SADP handoff (`handoff_r3.py`), cross-transfer memory (`table_memory.py`), basket verifier (`helm_verifier.py`), simulator bridges (`sim143.py`, `sim_fresh.py`, `sim91.py`), and all transitive helper libraries (`lib/`, zero unresolved internal imports). |
 | **Fixed Evaluation Benchmark Panels** | [`advanced_v1/eval/panels/`](eval/panels/) | Exact deterministic test layouts for `multi40` (`multi20_panel_a.json` T01–T20 + `multi20_panel_b.json` T21–T40) and `single16` (`single16_panel.json` S01–S16). |
 | **Verification Results & Official Scores** | [`data_verification/`](data_verification/), [`scores/`](scores/), [`figures/`](figures/), [`videos/`](videos/) | Real RDF/SHACL verification logs, SPARQL outputs, per-table official JSON scores, training loss curves, and clean unmasked rollout videos. |
 
@@ -62,6 +62,11 @@ make install-sim
 ---
 
 ## 4. End-to-End Reproducibility Checklist
+
+- [x] **Step 0 — Configure Portable `PYTHONPATH` (Required Once per Shell):**
+  ```bash
+  source advanced_v1/env_setup.sh
+  ```
 
 - [x] **Step 1 — Verify Unit Tests & Extended Data Verification Tool (CPU, ~25 s):**
   ```bash

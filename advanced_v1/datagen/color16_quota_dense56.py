@@ -7,6 +7,7 @@ Targets the exact remaining failure modes observed in 30K EMA closed-loop eval:
 Exact 4-color symmetry: [163, 163, 163, 163] (652 total objects), travel_weight=0.22.
 """
 from __future__ import annotations
+import os
 
 import json
 from collections import Counter
@@ -15,7 +16,7 @@ from pathlib import Path
 from color16.demonstration import compile_scene
 from color16.layout import column_options, sample
 
-OUT_PATH = Path("/home/user/Documents/ChatGPT/physical ai/astra-dispatch/color16_collect/collection_quota_v3_dense56.json")
+OUT_PATH = Path(os.environ.get("COLOR16_COLLECT_DIR", str(Path(__file__).resolve().parent))) / "collection_quota_v3_dense56.json"
 
 
 def _has_hard_zone(scene) -> bool:

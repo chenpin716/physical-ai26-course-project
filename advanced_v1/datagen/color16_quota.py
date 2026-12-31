@@ -1,5 +1,6 @@
 """Stratified 160-episode Color16 V1 quota with 1-4 mixed-color bowl stacks and random 2D/intermixed placement."""
 from __future__ import annotations
+import os
 
 import json
 from collections import Counter
@@ -82,7 +83,7 @@ def build_quota() -> dict:
 
 
 if __name__ == "__main__":
-    out_path = Path("/home/user/Documents/ChatGPT/physical ai/astra-dispatch/color16_collect/collection_quota_v2_rand160.json")
+    out_path = Path(os.environ.get("COLOR16_COLLECT_DIR", str(Path(__file__).resolve().parent))) / "collection_quota_v2_rand160.json"
     data = build_quota()
     out_path.write_text(json.dumps(data, indent=2) + "\n")
     mixed_ep = sum(any(len(set(c)) > 1 for c in e["columns"]) for e in data["episodes"])

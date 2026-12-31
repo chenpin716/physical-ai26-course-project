@@ -170,13 +170,15 @@ advanced_v1/
 ├── README.md                          # 本成果報告（繁體中文總覽）
 ├── REPORT_SECTION_6_4_DRAFT.md        # 英文報告初稿（對齊 §6.4 架構、資料、超參數與實驗設定）
 ├── REPRODUCIBILITY.md                 # 安裝步驟、固定種子／題庫切分、端對端重現步驟清單（§2.2）
+├── env_setup.sh                       # 一鍵設定 PYTHONPATH 的可攜式環境腳本
 ├── env/                               # 模擬環境與官方終局計分器
 │   ├── color16/                       #   Isaac Lab color16 場景、雙視角 Dynamic Mask、安全控制（tests/ 在內）
 │   ├── evaluate_color16.py            #   獨立官方終局評分器
 │   └── run_eval_color16.sh
 ├── datagen/                           # 自動化模擬專家收資料與 LeRobot v3 合併腳本
-├── training/                          # 4 階段 Pi0.5 全參數訓練程式與 Slurm 腳本（累計 83k 步）
+├── training/                          # 4 階段 Pi0.5 全參數訓練程式（含 4 支 trainer + 4 支 .sbatch，累計 83k 步）
 ├── eval/                              # 純 RGB 閉迴路評估（SAM 3.1 / DP / SADP / 記憶）＋ panels/ 固定題庫
+├── lib/                               # 全部可執行相依模組（camera/hybrid/connected/refine/dense/scale/scripts 等，0 缺漏）
 ├── data_verification/                 # 進階資料驗證規格檔（.ttl）與實跑報告（JSON / TXT / SPARQL）
 ├── figures/                           # 架構圖、Loss 曲線、資料驗證涵蓋率圖、40 桌與失分案例拼圖
 ├── videos/                            # 4 / 8 / 12 / 16 件桌全清示範影片（純淨無遮罩）
