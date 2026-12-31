@@ -33,7 +33,7 @@ make install-sim
 ```
 - **Public Hugging Face Dataset (Final Stage-4 LeRobot v3.0):** [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300) (`300` episodes, `819,931` frames, tagged `v3.0`)
 - **Model Checkpoints Required for Inference:**
-  - Fine-tuned Pi0.5 V1 checkpoint (`v1-p2-recap300/022000/pretrained_model`, ~7.0 GB BF16 EMA)
+  - Fine-tuned Pi0.5 V1 checkpoint: [`wei0516/adv45-v1-p2-recap300-pi05-22k`](https://huggingface.co/wei0516/adv45-v1-p2-recap300-pi05-22k) (`v1-p2-recap300/022000/pretrained_model`, ~7.0 GB BF16 EMA)
   - Pretrained SAM 3.1 multiplex checkpoint (`facebook/sam3.1`, used strictly for pure-RGB perception)
 
 ### C. Multi-GPU Training Environment (Nano5 Slurm Cluster, 2× H100 / 2× H200)

@@ -1,6 +1,6 @@
 # Advanced Level (V1) — Section 6.4 English Report Draft (Architecture & Experimental Setup)
 
-This document provides concise, copy-paste-ready **English** sections aligned with **Section 6.4 (Report Format)** of the course project specification (*Course Project: Robot Learning from Evaluation Feedback*). It documents the task motivation, high-level system architecture, data collection and training protocol, extended RDF/SHACL data verification, quantitative/qualitative results, and error analysis, paired with complete reproducible source code in [`advanced_v1/`](README.md) and the public LeRobot v3.0 dataset [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300).
+This document provides concise, copy-paste-ready **English** sections aligned with **Section 6.4 (Report Format)** of the course project specification (*Course Project: Robot Learning from Evaluation Feedback*). It documents the task motivation, high-level system architecture, data collection and training protocol, extended RDF/SHACL data verification, quantitative/qualitative results, and error analysis, paired with complete reproducible source code in [`advanced_v1/`](README.md), the public LeRobot v3.0 dataset [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300), and the public fine-tuned Pi0.5 checkpoint [`wei0516/adv45-v1-p2-recap300-pi05-22k`](https://huggingface.co/wei0516/adv45-v1-p2-recap300-pi05-22k).
 
 ---
 
@@ -67,6 +67,7 @@ All Advanced Level demonstrations were collected in Isaac Sim (`30 fps`, dual `4
 | **Total Unique Collected Episodes** | **100% Automated Simulated Expert + Scripted Recovery (0% Teleop)** | **500** | **100.0%** | **Final post-training pool: 300 eps (`728,583` scored frames)** |
 
 - **Public Dataset (LeRobot v3.0):** [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300) (`300` episodes, `819,931` total / `728,583` scored frames, tagged `v3.0`).
+- **Public Model Checkpoint (Pi0.5 BF16 EMA):** [`wei0516/adv45-v1-p2-recap300-pi05-22k`](https://huggingface.co/wei0516/adv45-v1-p2-recap300-pi05-22k) (`22,000` final-stage / `83,000` cumulative steps).
 - **Atomic Instruction Distribution in Final Dataset (`300` episodes, `728,583` scored training frames):** `Pick the bowl.` `235,347` (`32.3%`), `Place the bowl.` `36,988` (`5.1%`), `Stack the bowl.` `137,454` (`18.9%`), `Pick the cup.` `187,273` (`25.7%`), and `Place the cup.` `131,521` (`18.0%`). Intentionally perturbed setup frames (`91,348` frames) are masked out of the loss (`--scored_only`) while recovery trajectories (`133,560` frames) and high-layer stack transfers (`83,686` frames) receive `1.5×` loss weighting.
 
 ### Model Architecture & Key Training Hyperparameters

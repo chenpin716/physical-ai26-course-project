@@ -3,6 +3,7 @@
 > ### Advanced Level (V1) — Multi-Object Tableware Sorting & Stacking (`advanced-v1-submit`)
 > **Official 40-Table Benchmark (`multi40`):** **330 / 336 objects (98.2%)**, **36 / 40 full-table clear (90.0%)**, **0 wrong basket**, **168 / 168 cups (100%)**.
 > **Public Hugging Face Dataset (LeRobot v3.0):** [`wei0516/adv45-v1-p2-recap300`](https://huggingface.co/datasets/wei0516/adv45-v1-p2-recap300) (`300` episodes, `819,931` frames).
+> **Public Hugging Face Model Checkpoint (Pi0.5 BF16 EMA):** [`wei0516/adv45-v1-p2-recap300-pi05-22k`](https://huggingface.co/wei0516/adv45-v1-p2-recap300-pi05-22k) (`22,000` final-stage / `83,000` cumulative steps).
 >
 > All Advanced Level deliverables are organized under the single top-level folder **[`advanced_v1/`](advanced_v1/README.md)**:
 >
