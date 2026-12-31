@@ -50,8 +50,8 @@ A self-defined task adds one step before recording:
 |---|---|
 | Host machine | The GPU computer itself, with its own operating system, files, and GPU driver. |
 | Docker container | An isolated environment that runs on the host. It shares the host's operating-system kernel and GPU, but has its own file system and installed software. It is started from an *image*, a packaged snapshot of an operating system and software built from the repository's `Dockerfile`. |
-| General environment | The Python environment `.venv` for everything that does not start the simulator ([README](../README.md#python-environments)). |
-| Simulator environment | The Python environment `.venv-sim` (or the Isaac Lab container) for everything that starts the simulator ([README](../README.md#python-environments)). |
+| General environment | The Python environment `.venv` for everything that does not start the simulator ([README](../COURSE_README.md#python-environments)). |
+| Simulator environment | The Python environment `.venv-sim` (or the Isaac Lab container) for everything that starts the simulator ([README](../COURSE_README.md#python-environments)). |
 | Isaac Lab container | The repository's Docker container, an alternative simulator environment built from the `Dockerfile`. |
 | Isaac Sim | NVIDIA's robot simulator: physics, rendering, and sensors. |
 | Isaac Lab | A robot-learning framework on top of Isaac Sim. It turns a simulated scene into an environment with `reset()` and `step()`. |

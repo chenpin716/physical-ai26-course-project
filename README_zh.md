@@ -1,5 +1,7 @@
 # 以評估回饋迭代改善示範資料之機械手臂餐具擺放模仿學習
 
+**繁體中文** | [English](README.md)
+
 Physical AI 2026 課程專題，Entry Level，任務：Cutlery Arrangement
 
 本文件說明 Entry Level。Advanced Level 之成果見 [advanced-v1-submit 分支](https://github.com/chenpin716/physical-ai26-course-project/blob/advanced-v1-submit/results/advanced_v1/README.md)。
@@ -14,7 +16,7 @@ Physical AI 2026 課程專題，Entry Level，任務：Cutlery Arrangement
 | [report/eval_logs/](report/eval_logs/) | 24 份評估紀錄，共 1,200 回合 |
 | [report/repro/](report/repro/) | 逐回合結果、示範資料的初始條件、狀態機實驗與訓練損失的原始數據 |
 | [report/compute_statistics.py](report/compute_statistics.py) | 由上述數據重新計算本文的成功率、信賴區間與統計檢定 |
-| [README.md](README.md) | 課程原始說明（安裝方式與工具） |
+| [COURSE_README.md](COURSE_README.md) | 課程原始說明（安裝方式與工具） |
 
 **章節架構**
 
@@ -645,7 +647,13 @@ ACT-V6 執行公開評估的過程如圖 14 所示。
 
 **圖 14　ACT-V6 執行公開評估的過程（種子 42，`episode` = 0）。** 影像由另行架設的近距離相機擷取，僅供說明，不作為模型輸入。(h) 為判定成功的時刻，此時餐刀仍由夾爪夾持。
 
-連續錄影（原速，未經剪輯）：[種子 42，`episode` = 0](report/videos/trial1.mp4)、[種子 42，`episode` = 4](report/videos/trial5.mp4)。
+圖 15 為同一回合另一次執行的連續錄影。
+
+![ACT-V6 的連續錄影](report/figures/rollout.webp)
+
+**圖 15　ACT-V6 的連續錄影（種子 42，`episode` = 0）。** 原速，未經剪輯。
+
+原始解析度的錄影（點選「View raw」下載）：[種子 42，`episode` = 0](report/videos/trial1.mp4)、[種子 42，`episode` = 4](report/videos/trial5.mp4)。
 
 ### 4.9 實驗時程
 
@@ -700,7 +708,10 @@ ACT-V6 執行公開評估的過程如圖 14 所示。
 
 ## 6. 工作分配
 
-**待補：** 組員姓名、負責項目與貢獻比例（合計 100%）。
+- **林煒倫：** 主導 Advanced Level 之餐具分類工作，包含系統開發、評估與結果分析。
+- **陳品瑄：** 實作餐具擺放之程式，訓練策略模型，並比較各模型之表現。
+- **黃承毅：** 蒐集與整理餐具擺放之示範資料，並製備訓練資料集。
+- **呂宥憲：** 製作簡報、將專案成果視覺化，並製作示範影片。
 
 ## 7. 公開資源
 
